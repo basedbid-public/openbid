@@ -9,7 +9,7 @@ export class BasedBidApi {
   static sdkApiUrl(isSandboxMode: boolean) {
     return isSandboxMode
       ? 'https://cdn.based.bid/api'
-      : `https://static.based.bid/api`;
+      : `https://based.bid/api`;
   }
 
   static platformApiUrl(isSandboxMode: boolean) {

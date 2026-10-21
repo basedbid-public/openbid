@@ -2,27 +2,22 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "memeToken",
         "type": "address"
       },
       {
-        "internalType": "address",
         "name": "referrer",
         "type": "address"
       },
       {
-        "internalType": "bytes32[]",
         "name": "proof",
         "type": "bytes32[]"
       },
       {
-        "internalType": "uint256",
         "name": "amountInBaseToken",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOutMin",
         "type": "uint256"
       }
@@ -30,12 +25,10 @@
     "name": "buy",
     "outputs": [
       {
-        "internalType": "uint256",
         "name": "amountIn",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOut",
         "type": "uint256"
       }
@@ -46,22 +39,18 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "memeToken",
         "type": "address"
       },
       {
-        "internalType": "uint256",
         "name": "amountOut",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "maxAllocation",
         "type": "uint256"
       },
       {
-        "internalType": "bool",
         "name": "isReferral",
         "type": "bool"
       }
@@ -69,42 +58,34 @@
     "name": "getAmountInETH",
     "outputs": [
       {
-        "internalType": "uint256",
         "name": "amountIn",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOutAvailable",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountInWithoutFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOwnerFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountSubBoardFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountMemeTokenOwnerFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountReferralFee",
         "type": "uint256"
       },
       {
-        "internalType": "bool",
         "name": "isHardCapReached",
         "type": "bool"
       }
@@ -115,12 +96,10 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "memeToken",
         "type": "address"
       },
       {
-        "internalType": "uint256",
         "name": "amountOut",
         "type": "uint256"
       }
@@ -128,37 +107,30 @@
     "name": "getAmountInTokens",
     "outputs": [
       {
-        "internalType": "uint256",
         "name": "amountIn",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOutAvailable",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOutWithFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOwnerFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountSubBoardFee",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountMemeTokenOwnerFee",
         "type": "uint256"
       },
       {
-        "internalType": "bool",
         "name": "isHardCapReached",
         "type": "bool"
       }
@@ -169,12 +141,10 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "memeToken",
         "type": "address"
       },
       {
-        "internalType": "uint256",
         "name": "amountIn",
         "type": "uint256"
       }
@@ -182,46 +152,38 @@
     "name": "getAmountOutETH",
     "outputs": [
       {
+        "name": "sellData",
+        "type": "tuple",
         "components": [
           {
-            "internalType": "uint256",
             "name": "amountInAvailable",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountOutAvailable",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountOutWithFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountOwnerFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountSubBoardFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountMemeTokenOwnerFee",
             "type": "uint256"
           },
           {
-            "internalType": "bool",
             "name": "isHardCapReached",
             "type": "bool"
           }
-        ],
-        "internalType": "struct TradeFacet.SellData",
-        "name": "sellData",
-        "type": "tuple"
+        ]
       }
     ],
     "stateMutability": "view",
@@ -230,22 +192,18 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "memeToken",
         "type": "address"
       },
       {
-        "internalType": "uint256",
         "name": "amountIn",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "maxAllocation",
         "type": "uint256"
       },
       {
-        "internalType": "bool",
         "name": "isReferral",
         "type": "bool"
       }
@@ -253,51 +211,42 @@
     "name": "getAmountOutTokens",
     "outputs": [
       {
+        "name": "buyData",
+        "type": "tuple",
         "components": [
           {
-            "internalType": "uint256",
             "name": "amountInAvailable",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountOutAvailable",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountInWithoutFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountOwnerFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountSubBoardFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountMemeTokenOwnerFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "amountReferralFee",
             "type": "uint256"
           },
           {
-            "internalType": "bool",
             "name": "isHardCapReached",
             "type": "bool"
           }
-        ],
-        "internalType": "struct TradeFacet.BuyData",
-        "name": "buyData",
-        "type": "tuple"
+        ]
       }
     ],
     "stateMutability": "view",
@@ -306,17 +255,14 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "memeToken",
         "type": "address"
       },
       {
-        "internalType": "uint256",
         "name": "amount",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOutMin",
         "type": "uint256"
       }
@@ -324,12 +270,10 @@
     "name": "sell",
     "outputs": [
       {
-        "internalType": "uint256",
         "name": "amountIn",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "amountOut",
         "type": "uint256"
       }

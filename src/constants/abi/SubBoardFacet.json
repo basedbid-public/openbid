@@ -3,70 +3,68 @@
     "anonymous": false,
     "inputs": [
       {
-        "indexed": false,
-        "internalType": "address",
         "name": "subOwner",
-        "type": "address"
+        "type": "address",
+        "indexed": false
       },
       {
-        "indexed": false,
-        "internalType": "string",
         "name": "title",
-        "type": "string"
+        "type": "string",
+        "indexed": false
       },
       {
-        "indexed": false,
-        "internalType": "string",
         "name": "metaData",
-        "type": "string"
+        "type": "string",
+        "indexed": false
       },
       {
+        "name": "fee",
+        "type": "tuple[]",
+        "indexed": false,
         "components": [
           {
-            "internalType": "uint256",
             "name": "listingFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "listingReferralFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint24",
             "name": "buyFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "sellFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "finalizeFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "flashLaunchFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "tradingFeeAfterLaunchPer",
             "type": "uint24"
           },
           {
-            "internalType": "uint8",
             "name": "_padding",
             "type": "uint8"
           }
-        ],
-        "indexed": false,
-        "internalType": "struct Fee[]",
-        "name": "fee",
-        "type": "tuple[]"
+        ]
+      },
+      {
+        "name": "visibility",
+        "type": "uint8",
+        "indexed": false
+      },
+      {
+        "name": "plan",
+        "type": "uint256",
+        "indexed": false
       }
     ],
     "name": "LogSubBoardApplied",
@@ -76,95 +74,19 @@
     "anonymous": false,
     "inputs": [
       {
-        "indexed": false,
-        "internalType": "address",
         "name": "subOwner",
-        "type": "address"
+        "type": "address",
+        "indexed": false
       },
       {
-        "indexed": false,
-        "internalType": "string",
         "name": "title",
-        "type": "string"
+        "type": "string",
+        "indexed": false
       },
       {
-        "indexed": false,
-        "internalType": "uint256",
-        "name": "package",
-        "type": "uint256"
-      },
-      {
-        "components": [
-          {
-            "internalType": "uint256",
-            "name": "listingFee",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint256",
-            "name": "listingReferralFee",
-            "type": "uint256"
-          },
-          {
-            "internalType": "uint24",
-            "name": "buyFeePer",
-            "type": "uint24"
-          },
-          {
-            "internalType": "uint24",
-            "name": "sellFeePer",
-            "type": "uint24"
-          },
-          {
-            "internalType": "uint24",
-            "name": "finalizeFeePer",
-            "type": "uint24"
-          },
-          {
-            "internalType": "uint24",
-            "name": "flashLaunchFeePer",
-            "type": "uint24"
-          },
-          {
-            "internalType": "uint24",
-            "name": "tradingFeeAfterLaunchPer",
-            "type": "uint24"
-          },
-          {
-            "internalType": "uint8",
-            "name": "_padding",
-            "type": "uint8"
-          }
-        ],
-        "indexed": false,
-        "internalType": "struct Fee",
-        "name": "fee",
-        "type": "tuple"
-      }
-    ],
-    "name": "LogSubBoardListingReferralFeeUpdated",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": false,
-        "internalType": "address",
-        "name": "subOwner",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
-        "name": "title",
-        "type": "string"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
         "name": "metaData",
-        "type": "string"
+        "type": "string",
+        "indexed": false
       }
     ],
     "name": "LogSubBoardMetaDataChanged",
@@ -173,61 +95,100 @@
   {
     "inputs": [
       {
-        "internalType": "string",
         "name": "title",
         "type": "string"
       },
       {
-        "internalType": "string",
         "name": "metaData",
         "type": "string"
       },
       {
+        "name": "fee",
+        "type": "tuple[]",
         "components": [
           {
-            "internalType": "uint256",
             "name": "listingFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "listingReferralFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint24",
             "name": "buyFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "sellFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "finalizeFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "flashLaunchFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "tradingFeeAfterLaunchPer",
             "type": "uint24"
           },
           {
-            "internalType": "uint8",
             "name": "_padding",
             "type": "uint8"
           }
-        ],
-        "internalType": "struct Fee[]",
-        "name": "fee",
-        "type": "tuple[]"
+        ]
+      },
+      {
+        "name": "fairlaunchFee",
+        "type": "tuple[]",
+        "components": [
+          {
+            "name": "listingFee",
+            "type": "uint256"
+          },
+          {
+            "name": "listingReferralFee",
+            "type": "uint256"
+          },
+          {
+            "name": "buyFeePer",
+            "type": "uint24"
+          },
+          {
+            "name": "sellFeePer",
+            "type": "uint24"
+          },
+          {
+            "name": "finalizeFeePer",
+            "type": "uint24"
+          },
+          {
+            "name": "flashLaunchFeePer",
+            "type": "uint24"
+          },
+          {
+            "name": "tradingFeeAfterLaunchPer",
+            "type": "uint24"
+          },
+          {
+            "name": "_padding",
+            "type": "uint8"
+          }
+        ]
+      },
+      {
+        "name": "penaltyFee",
+        "type": "uint24"
+      },
+      {
+        "name": "visibility",
+        "type": "uint8"
+      },
+      {
+        "name": "plan",
+        "type": "uint256"
       }
     ],
     "name": "applySubBoard",
@@ -238,61 +199,46 @@
   {
     "inputs": [
       {
-        "internalType": "string",
         "name": "title",
         "type": "string"
       },
       {
-        "internalType": "uint256",
-        "name": "package",
-        "type": "uint256"
-      },
-      {
+        "name": "fee",
+        "type": "tuple[]",
         "components": [
           {
-            "internalType": "uint256",
             "name": "listingFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "listingReferralFee",
             "type": "uint256"
           },
           {
-            "internalType": "uint24",
             "name": "buyFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "sellFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "finalizeFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "flashLaunchFeePer",
             "type": "uint24"
           },
           {
-            "internalType": "uint24",
             "name": "tradingFeeAfterLaunchPer",
             "type": "uint24"
           },
           {
-            "internalType": "uint8",
             "name": "_padding",
             "type": "uint8"
           }
-        ],
-        "internalType": "struct Fee",
-        "name": "fee",
-        "type": "tuple"
+        ]
       }
     ],
     "name": "updateSubBoardFee",
@@ -303,12 +249,10 @@
   {
     "inputs": [
       {
-        "internalType": "string",
         "name": "title",
         "type": "string"
       },
       {
-        "internalType": "string",
         "name": "metaData",
         "type": "string"
       }

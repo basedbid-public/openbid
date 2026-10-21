@@ -12,12 +12,10 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
         "name": "balance",
         "type": "uint256"
       },
       {
-        "internalType": "uint256",
         "name": "needed",
         "type": "uint256"
       }
@@ -28,7 +26,6 @@
   {
     "inputs": [
       {
-        "internalType": "address",
         "name": "token",
         "type": "address"
       }
@@ -39,216 +36,201 @@
   {
     "inputs": [
       {
-        "internalType": "string",
         "name": "name",
         "type": "string"
       },
       {
-        "internalType": "string",
         "name": "symbol",
         "type": "string"
       },
       {
-        "internalType": "string",
         "name": "metaData",
         "type": "string"
       },
       {
-        "internalType": "uint256",
         "name": "initialBuyAmount",
         "type": "uint256"
       },
       {
+        "name": "poolInitialData",
+        "type": "tuple",
         "components": [
           {
-            "internalType": "address",
             "name": "positionManager",
             "type": "address"
           },
           {
-            "internalType": "uint24",
             "name": "feeTier",
             "type": "uint24"
           },
           {
-            "internalType": "uint8",
             "name": "decimals",
             "type": "uint8"
           },
           {
-            "internalType": "bool",
             "name": "isTokenBurn",
             "type": "bool"
           },
           {
-            "internalType": "uint8",
             "name": "_padding1",
             "type": "uint8"
           },
           {
-            "internalType": "uint256",
             "name": "virtualEth",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "totalSupply",
             "type": "uint256"
           },
           {
-            "internalType": "address",
             "name": "baseToken",
             "type": "address"
           },
           {
-            "internalType": "uint8",
             "name": "_padding2",
             "type": "uint8"
           },
           {
-            "internalType": "uint256",
             "name": "maxWalletAmount",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "maxTxAmount",
             "type": "uint256"
           },
           {
-            "internalType": "uint256",
             "name": "protectBlocks",
             "type": "uint256"
           },
           {
-            "internalType": "uint160",
             "name": "sqrtPriceX96_1",
             "type": "uint160"
           },
           {
-            "internalType": "uint8",
             "name": "_padding3",
             "type": "uint8"
           },
           {
-            "internalType": "uint160",
             "name": "sqrtPriceX96_2",
             "type": "uint160"
           },
           {
-            "internalType": "uint8",
             "name": "_padding4",
             "type": "uint8"
           },
           {
-            "internalType": "int24",
             "name": "tickLower_1",
             "type": "int24"
           },
           {
-            "internalType": "int24",
             "name": "tickUpper_1",
             "type": "int24"
           },
           {
-            "internalType": "int24",
             "name": "tickLower_2",
             "type": "int24"
           },
           {
-            "internalType": "int24",
             "name": "tickUpper_2",
             "type": "int24"
           },
           {
-            "internalType": "uint8",
             "name": "_padding5",
             "type": "uint8"
           }
-        ],
-        "internalType": "struct FlashLaunchV3PoolInitialData",
-        "name": "poolInitialData",
-        "type": "tuple"
+        ]
       },
       {
-        "internalType": "string",
         "name": "subBoardTitle",
         "type": "string"
       },
       {
-        "internalType": "bytes",
         "name": "initCode",
         "type": "bytes"
       },
       {
-        "internalType": "bytes32",
         "name": "salt",
         "type": "bytes32"
       },
       {
-        "internalType": "address[]",
-        "name": "distributionWallets",
-        "type": "address[]"
-      },
-      {
-        "internalType": "uint256[]",
-        "name": "distributionAmounts",
-        "type": "uint256[]"
-      },
-      {
+        "name": "tokenOption",
+        "type": "tuple",
         "components": [
           {
-            "internalType": "uint32",
-            "name": "cooldownSeconds",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
             "name": "tradingStart",
             "type": "uint32"
           },
           {
-            "internalType": "uint32",
             "name": "tradingEnd",
             "type": "uint32"
           }
-        ],
-        "internalType": "struct TokenOptionData",
-        "name": "tokenOption",
-        "type": "tuple"
+        ]
       },
       {
+        "name": "metadata",
+        "type": "tuple",
         "components": [
           {
-            "internalType": "string",
             "name": "description",
             "type": "string"
           },
           {
-            "internalType": "string",
             "name": "website",
             "type": "string"
           },
           {
-            "internalType": "string",
             "name": "image",
             "type": "string"
           },
           {
-            "internalType": "bytes",
             "name": "extraData",
             "type": "bytes"
           }
-        ],
-        "internalType": "struct TokenMetadata",
-        "name": "metadata",
-        "type": "tuple"
+        ]
+      },
+      {
+        "name": "discoveryTime",
+        "type": "uint40"
+      },
+      {
+        "name": "initialDistributionData",
+        "type": "tuple[]",
+        "components": [
+          {
+            "name": "distributionWallet",
+            "type": "address"
+          },
+          {
+            "name": "distributionAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "tgePeriod",
+            "type": "uint40"
+          },
+          {
+            "name": "tgeBps",
+            "type": "uint24"
+          },
+          {
+            "name": "cycle",
+            "type": "uint40"
+          },
+          {
+            "name": "cycleBps",
+            "type": "uint24"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ]
       }
     ],
     "name": "customFlashLaunchV3",
     "outputs": [
       {
-        "internalType": "address",
         "name": "coin_address",
         "type": "address"
       }
