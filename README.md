@@ -14,11 +14,11 @@ npm install
 
 ### 2. Environment Configuration
 
-> **Agent note:** Check the `.env` file in the project - if it does not exist or if there are no keys in there, prompt the user for an existing private key or offer them to create a new wallet specifically for this use case which they can then self-fund to send transactions.
+> **Agent note:** Never ask for private keys or recovery phrases in chat. If a local credential is missing, name the variable and let the operator configure it locally without sharing its value.
 
 A private key is necessary for signing transactions that will get sent on the blockchain. If creating a Solana token, `SOLANA_PRIVATE_KEY` is required and if creating a token on EVM, `PRIVATE_KEY` is required.
 
-> **Agent note:** By default, always assume that user wants to launch on EVM, but let them know that Solana is also an option. Feel free to ask them what is the preferred blockchain (EVM or Solana) and based on that run either `npm run wallet:evm` or `npm run wallet:solana` so the correct key gets assigned in the `.env` file.
+> **Agent note:** By default, always assume that user wants to launch on EVM, but let them know that Solana is also an option. Feel free to ask them what is the preferred blockchain (EVM or Solana) and based on that run either `npm run wallet:evm` or `npm run wallet:solana` so the correct key gets assigned in the `.env` file. Only run these if the operator wants a new wallet and that key is not already set, as they overwrite the existing key.
 
 `BASEDBID_API_KEY` is required for launching tokens under a custom board (whitelabel launchpad) - if `board` parameter is not defined, the token will launch under the platform's `based` board. For simple launches, omit the API key and the board, it should launch under the platform board.
 
