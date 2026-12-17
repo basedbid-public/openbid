@@ -1,3 +1,4 @@
+import { evmAddressSchema } from '@schema/common/evm-address.schema';
 import { z } from 'zod';
 
 /**
@@ -45,6 +46,10 @@ export const v4BuyLimitsSchema = z.discriminatedUnion('isHookWhitelist', [
         .describe(
           'Whitelisted wallets get a higher cap via maxBuyForWhitelisted',
         ),
+      whitelistWallets: z
+        .array(evmAddressSchema)
+        .min(1)
+        .describe('Wallets on the launch whitelist'),
       maxBuyForWhitelisted: z
         .number()
         .describe(

@@ -29,9 +29,9 @@
     "feeTier": 3
   },
   "fees": {
-    "buyPoolCreator": 0.001,
-    "sellPoolCreator": 0.001,
+    "buyPoolCreator": 0.1,
+    "sellPoolCreator": 0.1,
     "buyReferral": 0,
-    "graduation": 0.0025
+    "graduation": 0.25
   }
 }

@@ -1,5 +1,6 @@
 import {
   boardFeePerLaunchPackageSchema,
+  boardIdSchema,
   flashLaunchFeePerSchema,
   metadataUrlSchema,
   solanaChainIdSchema,
@@ -7,7 +8,7 @@ import {
 import { z } from 'zod';
 
 /**
- * API-WIRE schema for the based.bid Solana create-board endpoint payload. Built
+ * API-WIRE schema for the based.bid `/board` endpoint payload on Solana. Built
  * internally by `createBoardSolana` from validated `createSolanaBoardSdkSchema`
  * (./sdk.ts) input plus the derived `signer` (wallet), generated `seed`, and uploaded
  * `metaData` URL (in place of the sdk's local `logo`/`banner`/description fields).
@@ -20,13 +21,10 @@ export const createSolanaBoardApiSchema = z.object({
   signer: z
     .string()
     .describe('Board owner wallet address, derived from SOLANA_PRIVATE_KEY'),
-  seed: z
-    .string()
-    .describe('Randomly generated seed used to derive the board PDA'),
+  seed: boardIdSchema.describe('Board ID, derived from the title'),
   metaData: metadataUrlSchema,
   flashLaunchFeePer: flashLaunchFeePerSchema,
   fees: boardFeePerLaunchPackageSchema,
-  isSandboxMode: z.boolean().default(false),
 });
 
 export type CreateSolanaBoardApi = z.infer<typeof createSolanaBoardApiSchema>;

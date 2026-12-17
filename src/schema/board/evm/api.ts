@@ -1,14 +1,16 @@
 import {
   boardFeePerLaunchPackageSchema,
+  boardIdSchema,
   evmAddressSchema,
   evmChainIdSchema,
   flashLaunchFeePerSchema,
   metadataUrlSchema,
+  packageIndexSchema,
 } from '@schema/common';
 import { z } from 'zod';
 
 /**
- * API-WIRE schema for the based.bid EVM `/create-board` endpoint payload. Built
+ * API-WIRE schema for the based.bid EVM `/board` endpoint payload. Built
  * internally by `createEvmBoard` from validated `createEvmBoardSchema` (./sdk.ts)
  * input plus the derived `account` (from `PRIVATE_KEY`) and uploaded IPFS URLs for
  * `logoUrl` / `bannerUrl` / `metaUri` (in place of the sdk's local file paths).
@@ -21,13 +23,11 @@ export const createEvmBoardApiSchema = z.object({
     'Board owner wallet address, derived from PRIVATE_KEY',
   ),
   chainId: evmChainIdSchema,
-  title: z
-    .string()
-    .min(1, 'Title is required')
-    .max(48, 'Title must be 48 characters or less')
-    .describe(
-      'Board name/title, shown publicly and used as the board identifier (max 48 characters)',
-    ),
+  boardId: boardIdSchema,
+  plan: packageIndexSchema.describe(
+    'API package bought with the board; sets the creation fee and key rate limit',
+  ),
+  visibility: z.enum(['public', 'private', 'limited', 'request_to_join']),
   flashLaunchFeePer: flashLaunchFeePerSchema,
   fees: boardFeePerLaunchPackageSchema,
   metaUri: metadataUrlSchema.describe('Uploaded board metadata JSON URL'),

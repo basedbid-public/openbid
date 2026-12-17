@@ -22,17 +22,16 @@ import {
   LogHelper,
   printNextSteps,
   retryAsync,
+  SeedGenerator,
   SolanaValidator,
   SolanaWrapper,
 } from '@utils';
-
-let launchedToken: SolanaVanityUpdateData | null = null;
 
 export const createSolanaFlashToken = async (
   args: CreateSolanaFlashInput,
   options?: OpenbidRunOptions,
 ) => {
-  let launchConfirmed = false;
+  let launchedToken: SolanaVanityUpdateData | null = null;
 
   const { printPayload, dryRun, validate } = resolveRunMode(options);
 
@@ -117,6 +116,9 @@ export const createSolanaFlashToken = async (
         initialBuySupplyPercent: token.initialBuySupplyPercent,
       },
       hasInitialSwap: Number(token.initialBuySupplyPercent) > 0,
+      boardSeed:
+        meteora?.boardSeed ||
+        (board ? SeedGenerator.boardSeedFromTitle(board) : ''),
       ...(flashDex === SolanaFlashDexType.RAYDIUM &&
         raydium && {
           raydiumFeeTierIndex: raydium.feeTierIndex,
@@ -129,7 +131,6 @@ export const createSolanaFlashToken = async (
           nativeSolPriceUsd: meteora.nativeSolPriceUsd,
           meteoraFeeTierIndex: meteora.feeTierIndex,
           hasHookDynamicFee: meteora.hasHookDynamicFee,
-          boardSeed: meteora.boardSeed,
         }),
     };
 
@@ -162,10 +163,6 @@ export const createSolanaFlashToken = async (
       );
     }
 
-    const mintSigner = await solanaWrapper.getSignerFromPrivateKey(
-      tx1Response.mintSignerSecretHex,
-    );
-
     let positionNftSigner: KeyPairSigner<string> | null = null;
     if (tx1Response.positionNftSignerSecretHex) {
       positionNftSigner = await solanaWrapper.getSignerFromPrivateKey(
@@ -178,10 +175,7 @@ export const createSolanaFlashToken = async (
       tx1Response.blockhash,
       tx1Response.lastValidBlockHeight,
       `${tx1Response.txCost?.totalRequired.sol} SOL`,
-      [
-        mintSigner.keyPair,
-        ...(positionNftSigner ? [positionNftSigner.keyPair] : []),
-      ],
+      positionNftSigner ? [positionNftSigner.keyPair] : [],
       {
         description: 'Create Flash Token Mint',
         skipConfirmation,
@@ -299,18 +293,21 @@ export const createSolanaFlashToken = async (
     );
     console.log('This makes the token visible to basedbid services.');
 
-    await BasedBidApi.invokeApi(
-      ApiType.SDK,
-      'sol/confirm-launch',
-      {
-        chainId: args.chainId,
-        mintAddress: tx1Response.mintAddress,
-        signature: tx1Signature,
-      },
-      'Failed to confirm launch',
-      args.isSandboxMode,
+    await retryAsync(
+      () =>
+        BasedBidApi.invokeApi(
+          ApiType.SDK,
+          'sol/confirm-launch',
+          {
+            chainId: args.chainId,
+            mintAddress: tx1Response.mintAddress,
+            signature: tx1Signature,
+          },
+          'Failed to confirm launch',
+          args.isSandboxMode,
+        ),
+      { label: 'Launch confirmation', delaysMs: [3000, 10_000, 20_000] },
     );
-    launchConfirmed = true;
 
     let feeDistributionApplied = false;
     if (feeDistributionFields) {
@@ -382,39 +379,13 @@ export const createSolanaFlashToken = async (
       nextSteps:
         launchedToken !== null
           ? [
-              'The mint transaction may have succeeded. Try releasing the vanity address and retry.',
+              `Transaction ${launchedToken.signature} was sent for token ${launchedToken.mintAddress}.`,
+              'Check it on a Solana explorer. If it succeeded, do NOT relaunch.',
             ]
           : ['Check your configuration and try again'],
     });
 
-    if (launchedToken != null && !launchConfirmed) {
-      LogHelper.printSectionWithSeparator(
-        'Flash Token launch did not complete',
-      );
-      console.log(
-        'The mint transaction succeeded, but a later setup step failed.',
-      );
-      console.log(`Mint address: ${launchedToken.mintAddress}`);
-      console.log(`Mint tx:      ${launchedToken.signature}`);
-      console.log('');
-      console.log('Releasing the reserved vanity address with basedbid...');
-
-      await BasedBidApi.invokeApi(
-        ApiType.SDK,
-        'sol/release-vanity',
-        {
-          chainId: launchedToken.chainId,
-          mintAddress: launchedToken.mintAddress,
-          signature: launchedToken.signature,
-        },
-        'Failed to release vanity',
-        args.isSandboxMode,
-      );
-
-      console.log('Reserved vanity address released.');
-      console.log('You can safely retry the same command.\n');
-    }
-
+    // A sent launch keeps its reserved address: it may still land.
     throw error;
   }
 };

@@ -97,7 +97,6 @@ export const createSolanaBoard = async (
     metaData: metadataUrl,
     flashLaunchFeePer: data.flashLaunchFeePer,
     fees: data.fees,
-    isSandboxMode: data.isSandboxMode,
   });
 
   if (!apiPayloadResult.success) {
@@ -110,17 +109,17 @@ export const createSolanaBoard = async (
   const apiPayload = apiPayloadResult.data;
 
   if (printPayload) {
-    LogHelper.printApiPayload('sol/apply-sub-board', apiPayload);
+    LogHelper.printApiPayload('board', apiPayload);
   }
 
   if (dryRun) {
-    LogHelper.printDryRunSummary('sol/apply-sub-board', apiPayload);
+    LogHelper.printDryRunSummary('board', apiPayload);
     return { dryRun: true, payload: apiPayload };
   }
 
   const json = await BasedBidApi.invokeApi<CreateSolanaBoardApiResponse>(
     ApiType.SDK,
-    'sol/apply-sub-board',
+    'board',
     apiPayload,
     'Failed to create board on Solana',
     args.isSandboxMode,
@@ -152,7 +151,7 @@ export const createSolanaBoard = async (
     network: SOLANA_CHAIN_NAME_CONFIG[data.chainId],
     signature: result.signature,
     metadataUrl: metadataUrl,
-    basedBidUrl: `${BasedBidApi.platformApiUrl(args.isSandboxMode)}/b/${data.title}`,
+    basedBidUrl: `${BasedBidApi.siteUrl(args.isSandboxMode)}/b/${seed}`,
   });
 
   return result;

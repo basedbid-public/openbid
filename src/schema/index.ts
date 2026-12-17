@@ -22,6 +22,7 @@ export type {
 } from './common/board-profile.schema';
 
 export {
+  RWA_DEFAULT_REWARD_ASSET_ADDRESS,
   resolveRwaConfigForApi,
   resolveRwaRewardAsset,
   rwaRewardAssetSchema,

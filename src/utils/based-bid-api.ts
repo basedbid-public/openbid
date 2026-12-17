@@ -32,6 +32,10 @@ export class BasedBidApi {
       : `https://www.based.bid/api`;
   }
 
+  static siteUrl(isSandboxMode: boolean) {
+    return isSandboxMode ? 'https://test.based.bid' : 'https://www.based.bid';
+  }
+
   static rpcApiUrl = 'https://cdn.based.bid/api/rpc';
 
   static paymasterApiUrl = 'https://cdn.based.bid/api/paymaster';

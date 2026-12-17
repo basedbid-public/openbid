@@ -77,9 +77,7 @@ export const createEvmFlashTokenSchema = z
       initialBuyAmount: z
         .number()
         .min(0)
-        .describe(
-          'Amount of native currency (ETH/BNB) the creator spends to buy in at launch',
-        ),
+        .describe('Amount in USD the creator spends to buy in at launch'),
       metadata: metadataInputSchema,
     }),
     boardTitle: z

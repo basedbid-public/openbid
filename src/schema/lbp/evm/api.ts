@@ -1,12 +1,4 @@
-import {
-  CooldownDurationType,
-  EvmDexType,
-  PenaltyFeeType,
-  RewardTokenType,
-  VolatilityDecayPeriodType,
-  VolatilityMultiplierType,
-  VolatilityTriggerType,
-} from '@enums';
+import { EvmDexType } from '@enums';
 import {
   evmAddressSchema,
   evmChainIdSchema,
@@ -14,9 +6,8 @@ import {
   metadataUrlSchema,
   packageIndexSchema,
   refineRobinhoodLaunchOptions,
-  rewardTokenDividendsSchema,
   saleTimeSchema,
-  v4BuyLimitsSchema,
+  v4FeesApiSchema,
 } from '@schema/common';
 import { z } from 'zod';
 
@@ -33,6 +24,7 @@ export const evmLbpCreateApiSchema = z
   .object({
     package: packageIndexSchema,
     chainId: evmChainIdSchema,
+    creatorAddress: evmAddressSchema,
     token: z.object({
       name: z.string().max(100, 'Token name must be less than 100 characters'),
       symbol: z
@@ -43,18 +35,14 @@ export const evmLbpCreateApiSchema = z
       metadataUrl: metadataUrlSchema,
     }),
     sale: z.object({
-      boardTitle: z
-        .string()
-        .describe(
-          'Custom board title; empty string means the default platform board',
-        ),
+      boardId: z.string().optional(),
       marketCap: z
         .number()
         .min(1, 'Market cap must be greater than 0')
         .max(10000000, 'Market cap must be less than 10M'),
       startTime: saleTimeSchema(),
-      maxAllocationPerUser: z.number(),
-      maxAllocationPerWhitelistedUser: z.number(),
+      maxAllocationPerUser: z.number().optional(),
+      maxAllocationPerWhitelistedUser: z.number().optional(),
       delayTradeTime: z.number(),
       whitelistedAddresses: z.array(
         z.string().regex(/^0x[a-fA-F0-9]{40}$/, 'Invalid EVM address'),
@@ -76,46 +64,12 @@ export const evmLbpCreateApiSchema = z
         ),
     }),
     fees: z.object({
-      buyPoolCreator: z.number().min(0).max(0.01),
-      sellPoolCreator: z.number().min(0).max(0.01),
-      buyReferral: z.number().min(0).max(0.01),
-      graduation: z.number().min(0).max(0.025),
-      v4: z
-        .object({
-          liquidity: z.number().min(0).max(10),
-          buyback: z.number().min(0).max(10),
-          reward: z.object({
-            token: z.enum(RewardTokenType),
-            amount: z.number(),
-            minTokenBalanceForDividends: rewardTokenDividendsSchema,
-          }),
-          rewardsPct: z.number().min(0).max(10).optional(),
-          walletThreshold: rewardTokenDividendsSchema.optional(),
-          customWallets: z.array(
-            z.object({
-              name: z.string(),
-              address: z
-                .string()
-                .regex(/^0x[a-fA-F0-9]{40}$/, 'Invalid EVM address'),
-              percent: z.number(),
-            }),
-          ),
-          feeThreshold: z.number(),
-          tieredFeesEnabled: z.boolean().default(false),
-          dynamicFees: z.object({
-            hasHookDynamicFee: z.boolean(),
-            volatilityDecayPeriod: z.enum(VolatilityDecayPeriodType).optional(),
-            volatilityMultiplier: z.enum(VolatilityMultiplierType).optional(),
-            volatilityTrigger: z.enum(VolatilityTriggerType).optional(),
-          }),
-          cooldownProtection: z.object({
-            cooldownDuration: z.enum(CooldownDurationType),
-            penaltyFee: z.enum(PenaltyFeeType),
-          }),
-          buyLimits: v4BuyLimitsSchema,
-          mevProtectionEnabled: z.boolean(),
-        })
-        .optional(),
+      // Percentage values, 1 = 1%.
+      buyPoolCreator: z.number().min(0).max(10),
+      sellPoolCreator: z.number().min(0).max(10),
+      buyReferral: z.number().min(0).max(10),
+      graduation: z.number().min(0).max(10),
+      v4: v4FeesApiSchema,
     }),
     ...evmRobinhoodLaunchOptionsSchema.shape,
   })

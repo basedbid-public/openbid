@@ -3,7 +3,6 @@ import { SolanaApiResponse } from '@interfaces';
 export interface CreateSolanaFlashTxApiResponse extends SolanaApiResponse {
   mintAddress: string;
   flashSeed: string;
-  mintSignerSecretHex: string;
   positionNftSignerSecretHex?: string;
   metadataUrl?: string;
   txCost?: {

@@ -1,8 +1,7 @@
 import { CHAIN_NAME_CONFIG } from '@constants';
 import { ApiType } from '@enums';
 import {
-  AbiInput,
-  EvmApiResponse,
+  EvmCallsApiResponse,
   OpenbidRunOptions,
   resolveRunMode,
 } from '@interfaces';
@@ -14,12 +13,11 @@ import {
 import {
   BasedBidApi,
   EvmValidator,
-  getSubBoardFacetAbi,
   initEvmClients,
   IpfsUpload,
   LogHelper,
-  normalizeByAbi,
-  sendTransaction,
+  SeedGenerator,
+  sendEvmCalls,
 } from '@utils';
 import 'dotenv/config';
 
@@ -88,16 +86,17 @@ export const createEvmBoard = async (
     metadataUrl = await IpfsUpload.uploadMetadata(metadata, data.isSandboxMode);
   }
 
-  const { publicClient, walletClient, account } = initEvmClients(
-    data.chainId,
-    env.PRIVATE_KEY,
-  );
+  const clients = initEvmClients(data.chainId, env.PRIVATE_KEY);
 
+  const boardId = SeedGenerator.boardSeedFromTitle(data.title);
   const apiPayloadResult = createEvmBoardApiSchema.safeParse({
-    account: account.address,
+    account: clients.account.address,
     chainId: data.chainId,
-    title: data.title,
+    boardId,
     metaUri: metadataUrl,
+    plan: data.apiPackageIndex,
+    visibility:
+      data.privacyMode === 'limited_visibility' ? 'limited' : data.privacyMode,
     flashLaunchFeePer: data.flashLaunchFeePer,
     fees: data.fees,
   });
@@ -111,17 +110,17 @@ export const createEvmBoard = async (
   const apiPayload = apiPayloadResult.data;
 
   if (printPayload) {
-    LogHelper.printApiPayload('create-board', apiPayload);
+    LogHelper.printApiPayload('board', apiPayload);
   }
 
   if (dryRun) {
-    LogHelper.printDryRunSummary('create-board', apiPayload);
+    LogHelper.printDryRunSummary('board', apiPayload);
     return { dryRun: true, payload: apiPayload };
   }
 
-  const json = await BasedBidApi.invokeApi<EvmApiResponse>(
+  const json = await BasedBidApi.invokeApi<EvmCallsApiResponse>(
     ApiType.SDK,
-    'create-board',
+    'board',
     {
       data: apiPayload,
     },
@@ -129,43 +128,19 @@ export const createEvmBoard = async (
     args.isSandboxMode,
   );
 
-  const txValue = BigInt(json.value);
-
-  const subBoardFacetAbi = getSubBoardFacetAbi(data.chainId);
-  const applySubBoardAbi = subBoardFacetAbi.find(
-    (item) => item.type === 'function' && item.name === json.functionName,
-  );
-
-  if (!applySubBoardAbi || !('inputs' in applySubBoardAbi)) {
-    throw new Error(
-      `Function ${json.functionName} not found in SubBoardFacet ABI`,
-    );
+  const receipts = await sendEvmCalls(clients, json.calls);
+  if (!receipts) {
+    return;
   }
-
-  const tupleArgs = applySubBoardAbi.inputs.map((input, index) =>
-    normalizeByAbi(json.args[index], input as AbiInput, `args[${index}]`),
-  );
-
-  const result = await sendTransaction({
-    publicClient,
-    walletClient,
-    account,
-    address: json.address,
-    abi: subBoardFacetAbi,
-    functionName: json.functionName,
-    args: tupleArgs,
-    value: txValue,
-    errorLabel: 'Create Board',
-    skipConfirmation: args.isSandboxMode,
-  });
+  const result = receipts.board;
 
   LogHelper.printResult({
     ok: true,
     network: CHAIN_NAME_CONFIG[data.chainId],
-    boardAddress: json.address,
+    boardId,
     signature: result.transactionHash,
     metadataUrl,
-    basedBidUrl: `${BasedBidApi.platformApiUrl(args.isSandboxMode)}/b/${data.title}`,
+    basedBidUrl: `${BasedBidApi.siteUrl(args.isSandboxMode)}/b/${boardId}`,
   });
 
   return result;

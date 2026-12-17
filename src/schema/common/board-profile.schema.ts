@@ -74,7 +74,7 @@ export const boardProfileSchema = z.object({
   apiPackageIndex: packageIndexSchema
     .default(0)
     .describe(
-      'Default launch package index for this board: 0 (BASED), 1 (SUPER_BASED), 2 (ULTRA_BASED)',
+      'API package bought with the board: 0 (Starter), 1 (Growth), 2 (Scale). On EVM it sets the creation fee',
     ),
   privacyMode: boardPrivacyModeSchema.default('public'),
   isPublicBoard: z

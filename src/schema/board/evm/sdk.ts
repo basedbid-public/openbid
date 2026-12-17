@@ -33,9 +33,12 @@ export const createEvmBoardSchema = z.object({
   title: z
     .string()
     .min(1, 'Title is required')
-    .max(48, 'Title must be 48 characters or less')
+    .refine(
+      (value) => Buffer.byteLength(value, 'utf8') <= 32,
+      'Board name must be at most 32 bytes',
+    )
     .describe(
-      'Board name/title, shown publicly and used as the board identifier (max 48 characters)',
+      'Board name/title, shown publicly and used as the board identifier (max 32 UTF-8 bytes)',
     ),
   description: z
     .string()

@@ -45,7 +45,7 @@ export const createLbpSolanaApiPayloadSchema = z.object({
           .literal(SOLANA_BASE_TOKEN_PAIR)
           .default(SOLANA_BASE_TOKEN_PAIR),
         baseTokenDecimals: z.literal(SOLANA_DECIMALS).default(SOLANA_DECIMALS),
-        maxAllocationPerUser: numberStringSchema(0, 10).default('0'),
+        maxAllocationPerUser: numberStringSchema().default('0'),
         referrer: z
           .string()
           .default(SOLANA_ZERO_ADDRESS)
@@ -84,12 +84,11 @@ export const createLbpSolanaApiPayloadSchema = z.object({
   }),
   fees: z
     .object({
-      buyPoolCreator: z.number().min(0).max(0.01),
-      sellPoolCreator: z.number().min(0).max(0.01),
-      buyReferral: z.number().min(0).max(0.01),
-      graduation: z.number().min(0).max(0.025),
-      feeDistribution: z.boolean(),
-      dynamicFee: z.boolean(),
+      // Percetange values, 1 = 1%.
+      buyPoolCreator: z.number().min(0).max(1),
+      sellPoolCreator: z.number().min(0).max(1),
+      buyReferral: z.number().min(0).max(1),
+      graduation: z.number().min(0).max(2.5),
     })
     .optional(),
 });

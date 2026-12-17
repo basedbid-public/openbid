@@ -1,10 +1,9 @@
 import 'dotenv/config';
 
 import { CHAIN_NAME_CONFIG } from '@constants';
-import { ApiType, EvmDexType } from '@enums';
+import { ApiType } from '@enums';
 import {
-  AbiInput,
-  EvmApiResponse,
+  EvmCallsApiResponse,
   OpenbidRunOptions,
   resolveRunMode,
 } from '@interfaces';
@@ -12,20 +11,16 @@ import {
   createEvmFlashTokenSchema,
   CreateFlashTokenEvmApi,
   CreateFlashTokenEvmSdk,
-  resolveRwaConfigForApi,
 } from '@schema';
 import {
   BasedBidApi,
+  buildEvmFeeFields,
   EvmValidator,
-  getFlashLaunchV3Abi,
-  getFlashLaunchV4Abi,
   initEvmClients,
   IpfsUpload,
   LogHelper,
-  normalizeByAbi,
-  patchFlashLaunchApiArgs,
-  patchRobinhoodFlashLaunchV4Args,
-  sendTransaction,
+  SeedGenerator,
+  sendEvmLaunch,
 } from '@utils';
 
 export const createEvmFlashToken = async (
@@ -51,11 +46,10 @@ export const createEvmFlashToken = async (
     return;
   }
 
-  const { publicClient, walletClient, account, sponsored } = initEvmClients(
-    data.chainId,
-    env.PRIVATE_KEY,
-    { sponsored: true },
-  );
+  const clients = initEvmClients(data.chainId, env.PRIVATE_KEY);
+
+  // Before any upload: this rejects reward settings the API cannot pay out.
+  const feeFields = buildEvmFeeFields({ v4: data.fees?.v4, rwa: data.rwa });
 
   let logoUrl = 'https://ipfs.based.bid/ipfs/null';
   if (dryRun) {
@@ -100,9 +94,11 @@ export const createEvmFlashToken = async (
   }
 
   const apiPayload: CreateFlashTokenEvmApi = {
-    isSandboxMode: data.isSandboxMode,
     chainId: data.chainId,
-    initialBuySupplyPercent: data.initialBuySupplyPercent,
+    creatorAddress: clients.account.address,
+    ...(data.initialBuySupplyPercent > 0 && {
+      initialAmountPercent: data.initialBuySupplyPercent,
+    }),
     distributionWallets: data.distributionWallets,
     distributionAmounts: data.distributionAmounts,
     distributionAmountUnit: data.distributionAmountUnit,
@@ -114,8 +110,11 @@ export const createEvmFlashToken = async (
       metadataUrl,
     },
     sale: {
-      boardTitle: data.boardTitle,
+      ...(data.boardTitle && {
+        boardId: SeedGenerator.boardSeedFromTitle(data.boardTitle),
+      }),
       marketCap: sale.marketCap,
+      maxWalletAmountPercent: sale.maxTxAmountPercent ?? 0.01,
       maxTxAmountPercent: sale.maxTxAmountPercent ?? 0.01,
       protectBlocks: sale.protectBlocks ?? 10,
     },
@@ -125,7 +124,7 @@ export const createEvmFlashToken = async (
       ...(data.dex.baseToken && { baseToken: data.dex.baseToken }),
     },
     fees: {
-      v4: data.fees?.v4,
+      v4: feeFields.v4,
     },
     ...(data.cooldownSeconds !== undefined && {
       cooldownSeconds: data.cooldownSeconds,
@@ -141,7 +140,7 @@ export const createEvmFlashToken = async (
     }),
     ...(data.tradingEnd !== undefined && { tradingEnd: data.tradingEnd }),
     ...(data.tokenOption && { tokenOption: data.tokenOption }),
-    ...(data.rwa && { rwa: resolveRwaConfigForApi(data.rwa) }),
+    ...(feeFields.rwa && { rwa: feeFields.rwa }),
   };
 
   if (printPayload) {
@@ -149,11 +148,11 @@ export const createEvmFlashToken = async (
   }
 
   if (dryRun) {
-    LogHelper.printDryRunSummary('create-board', apiPayload);
+    LogHelper.printDryRunSummary('create-flash', apiPayload);
     return { dryRun: true, payload: apiPayload };
   }
 
-  const json = await BasedBidApi.invokeApi<EvmApiResponse>(
+  const json = await BasedBidApi.invokeApi<EvmCallsApiResponse>(
     ApiType.SDK,
     'create-flash',
     {
@@ -163,56 +162,15 @@ export const createEvmFlashToken = async (
     args.isSandboxMode,
   );
 
-  const txValue = BigInt(json.value ?? '0');
-
-  const flashLaunchAbi = [
-    EvmDexType.UNISWAP_V4,
-    EvmDexType.PANCAKESWAP_V4,
-  ].includes(data.dex.version)
-    ? getFlashLaunchV4Abi(data.chainId)
-    : getFlashLaunchV3Abi(data.chainId);
-
-  patchFlashLaunchApiArgs(json.functionName, json.args, sale.marketCap);
-  json.args = patchRobinhoodFlashLaunchV4Args(
-    data.chainId,
-    json.functionName,
-    json.args,
-  );
-
-  const createFlashAbi = flashLaunchAbi.find(
-    (item) => item.type === 'function' && item.name === json.functionName,
-  );
-
-  if (!createFlashAbi || !('inputs' in createFlashAbi)) {
-    throw new Error(
-      `Function ${json.functionName} not found in FlashLaunch ABI`,
-    );
+  const result = await sendEvmLaunch(clients, json, args.isSandboxMode);
+  if (!result) {
+    return;
   }
-
-  const tupleArgs = createFlashAbi.inputs.map((input, index) =>
-    normalizeByAbi(json.args[index], input as AbiInput, `args[${index}]`),
-  );
-
-  const skipConfirmation = process.env.SKIP_TX_CONFIRMATION === 'true';
-
-  const result = await sendTransaction({
-    publicClient,
-    walletClient,
-    account,
-    address: json.address,
-    abi: flashLaunchAbi,
-    functionName: json.functionName,
-    args: tupleArgs,
-    value: txValue,
-    errorLabel: 'Create Flash Token',
-    skipConfirmation,
-    sponsored,
-  });
 
   LogHelper.printResult({
     ok: true,
     network: CHAIN_NAME_CONFIG[data.chainId],
-    mintAddress: json.address,
+    mintAddress: json.predictedTokenAddress,
     signature: result.transactionHash,
     metadataUrl,
   });

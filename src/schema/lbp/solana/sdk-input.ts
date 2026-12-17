@@ -56,7 +56,7 @@ export const createSolanaLbpInputSchema = z.object({
       .optional()
       .describe(`Token decimals; must be ${SOLANA_DECIMALS} (Solana standard)`),
     initialBuyAmount: numberStringSchema().describe(
-      'Amount of SOL the creator spends to buy in at launch',
+      'Amount in USD the creator spends to buy in at launch',
     ),
     initialBuySupplyPercent: numberStringSchema()
       .default('0')
@@ -92,7 +92,7 @@ export const createSolanaLbpInputSchema = z.object({
         .array(solanaAddressSchema)
         .default([])
         .describe(
-          'Wallets allowed early/preferential access during the sale (empty = no whitelist)',
+          'Wallets allowed to buy (empty = open sale). With a whitelist, other wallets can only buy when maxAllocationPerUser is above 0',
         ),
     })
     .default({
@@ -126,27 +126,29 @@ export const createSolanaLbpInputSchema = z.object({
       buyPoolCreator: z
         .number()
         .min(0)
-        .max(0.01)
+        .max(1)
         .default(0)
-        .describe('Fee (%) to the pool creator on each buy, max 1%'),
+        .describe('Fee (%) to the pool creator on each buy, max 1 (1 = 1%)'),
       sellPoolCreator: z
         .number()
         .min(0)
-        .max(0.01)
+        .max(1)
         .default(0)
-        .describe('Fee (%) to the pool creator on each sell, max 1%'),
+        .describe('Fee (%) to the pool creator on each sell, max 1 (1 = 1%)'),
       buyReferral: z
         .number()
         .min(0)
-        .max(0.01)
+        .max(1)
         .default(0)
-        .describe('Fee (%) allocated to referrers on buys, max 1%'),
+        .describe('Fee (%) allocated to referrers on buys, max 1 (1 = 1%)'),
       graduation: z
         .number()
         .min(0)
-        .max(0.025)
+        .max(2.5)
         .default(0)
-        .describe('Fee (%) taken when the sale finalizes/graduates, max 2.5%'),
+        .describe(
+          'Fee (%) taken when the sale finalizes/graduates, max 2.5 (1 = 1%)',
+        ),
     })
     .extend(solanaFeeBuilderFieldsSchema.shape)
     .superRefine(solanaFeeBuilderRules)

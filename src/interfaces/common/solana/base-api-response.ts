@@ -4,7 +4,7 @@ export interface SolanaApiResponse {
   chainSymbol: string;
   transaction: string;
   blockhash: string;
-  lastValidBlockHeight: number;
+  lastValidBlockHeight?: number;
   signingNote?: string;
   lookupTableAddresses?: string[];
 }

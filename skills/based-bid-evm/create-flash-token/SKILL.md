@@ -150,7 +150,7 @@ npm run evm:create-flash-token
 | `name`             | `string`   | token name                                                                                                                      |
 | `symbol`           | `string`   | token symbol                                                                                                                    |
 | `totalSupply`      | `number`   | token total supply                                                                                                              |
-| `initialBuyAmount` | `number`   | ETH amount of how many tokens the token creator wants to buy as the initial buyer to secure a portion of the supply immediately |
+| `initialBuyAmount` | `number`   | USD amount the token creator wants to spend as the initial buyer to secure a portion of the supply immediately |
 | `metadata`         | `Metadata` | token metadata object that gets uploaded on IPFS                                                                                |
 
 #### Metadata object

@@ -283,7 +283,7 @@ export class SolanaWrapper {
   async sendTransaction(
     transaction: string,
     blockhash: string,
-    lastValidBlockHeight: number,
+    lastValidBlockHeight: number | undefined,
     value?: string,
     keyPairs?: CryptoKeyPair[],
     options?: {
@@ -322,7 +322,7 @@ export class SolanaWrapper {
       ...decodedTx,
       lifetimeConstraint: {
         blockhash,
-        lastValidBlockHeight: BigInt(lastValidBlockHeight),
+        lastValidBlockHeight: BigInt(lastValidBlockHeight ?? 0),
       },
     };
 

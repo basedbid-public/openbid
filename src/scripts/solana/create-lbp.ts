@@ -30,13 +30,11 @@ import {
   SolanaWrapper,
 } from '@utils';
 
-let launchedToken: SolanaVanityUpdateData | null = null;
-
 export const createSolanaLbp = async (
   args: CreateSolanaLbpInput,
   options?: OpenbidRunOptions,
 ) => {
-  let launchConfirmed = false;
+  let launchedToken: SolanaVanityUpdateData | null = null;
 
   const { printPayload, dryRun, validate } = resolveRunMode(options);
 
@@ -125,9 +123,10 @@ export const createSolanaLbp = async (
         seed,
         advanced: true,
         package: getLaunchPackageIndex(data.package),
-        amountsInRaiseToken: true,
         baseTokenAddress: SOLANA_BASE_TOKEN_PAIR,
         baseTokenDecimals: SOLANA_DECIMALS,
+        ...(sale.softCap && { hasSoftCap: true, hasEndTime: true }),
+        ...(sale.whitelistedAddresses.length > 0 && { isWhitelist: true }),
         token: {
           name: token.name,
           symbol: token.symbol,
@@ -152,26 +151,29 @@ export const createSolanaLbp = async (
           softCap: sale.softCap,
           endTime: sale.endTime,
           startTime: sale.startTime,
-          maxAllocationPerUser: sale.maxAllocationPerUser,
+          maxAllocationPerUser: String(
+            (Number(token.totalSupply) * Number(sale.maxAllocationPerUser)) /
+              100,
+          ),
+          whitelistAddresses: sale.whitelistedAddresses,
           baseTokenForPair: SOLANA_BASE_TOKEN_PAIR,
           baseTokenDecimals: SOLANA_DECIMALS,
           referrer: sale.referrer,
-          amountsInRaiseToken: true,
         },
-        ...(fees && {
-          fees: {
-            buyTokenOwnerFee: fees.buyPoolCreator,
-            sellTokenOwnerFee: fees.sellPoolCreator,
-            buyReferralFee: fees.buyReferral,
-            graduation: fees.graduation,
-          },
-        }),
         // Custom board launches: the server validates the board exists and
         // derives the on-chain board seed from this field. Previously it was
         // only embedded in IPFS metadata, so the API silently launched on the
         // default board instead.
         ...(board && { board }),
       },
+      ...(fees && {
+        fees: {
+          buyPoolCreator: fees.buyPoolCreator,
+          sellPoolCreator: fees.sellPoolCreator,
+          buyReferral: fees.buyReferral,
+          graduation: fees.graduation,
+        },
+      }),
     };
 
     if (printPayload) {
@@ -191,13 +193,7 @@ export const createSolanaLbp = async (
       args.isSandboxMode,
     );
 
-    const {
-      transaction,
-      mintSignerSecretHex,
-      blockhash,
-      lastValidBlockHeight,
-      txCost,
-    } = json;
+    const { transaction, blockhash, lastValidBlockHeight, txCost } = json;
 
     console.log(
       `\nStep 2 of 3: Creating the token pool on ${SOLANA_CHAIN_NAME_CONFIG[args.chainId]}`,
@@ -206,15 +202,12 @@ export const createSolanaLbp = async (
       'This creates the token mint and pool transaction for your launch.',
     );
 
-    const mintSigner =
-      await solanaWrapper.getSignerFromPrivateKey(mintSignerSecretHex);
-
     const signature = await solanaWrapper.sendTransaction(
       transaction,
       blockhash,
       lastValidBlockHeight,
       `${txCost?.totalRequired.sol} SOL`,
-      [mintSigner.keyPair],
+      [],
       {
         description: 'Create Solana Pool',
         skipConfirmation: args.isSandboxMode,
@@ -236,18 +229,21 @@ export const createSolanaLbp = async (
     // exists on-chain at this point, and the previous order (fees first) meant a
     // fee-builder failure skipped confirm-launch and released the vanity address
     // of a live pool.
-    await BasedBidApi.invokeApi(
-      ApiType.SDK,
-      'sol/confirm-launch',
-      {
-        chainId: args.chainId,
-        mintAddress: json.mintAddress,
-        signature,
-      },
-      'Failed to confirm launch',
-      args.isSandboxMode,
+    await retryAsync(
+      () =>
+        BasedBidApi.invokeApi(
+          ApiType.SDK,
+          'sol/confirm-launch',
+          {
+            chainId: args.chainId,
+            mintAddress: json.mintAddress,
+            signature,
+          },
+          'Failed to confirm launch',
+          args.isSandboxMode,
+        ),
+      { label: 'Launch confirmation', delaysMs: [3000, 10_000, 20_000] },
     );
-    launchConfirmed = true;
 
     let feeDistributionApplied = false;
     if (feeDistributionFields) {
@@ -290,7 +286,7 @@ export const createSolanaLbp = async (
     const result = {
       mintAddress: json.mintAddress,
       signature,
-      metadataUrl: json.metadataUrl,
+      metadataUrl,
       ...(feeDistributionFields && { feeDistributionApplied }),
     };
 
@@ -301,7 +297,7 @@ export const createSolanaLbp = async (
       mintAddress: result.mintAddress,
       signature: result.signature,
       metadataUrl: result.metadataUrl,
-      basedBidUrl: `${BasedBidApi.platformApiUrl(args.isSandboxMode)}/${SOLANA_CHAIN_SLUG_CONFIG[args.chainId]}/token/${result.mintAddress}`,
+      basedBidUrl: `${BasedBidApi.siteUrl(args.isSandboxMode)}/${SOLANA_CHAIN_SLUG_CONFIG[args.chainId]}/token/${result.mintAddress}`,
     });
 
     return result;
@@ -316,24 +312,12 @@ export const createSolanaLbp = async (
       nextSteps:
         launchedToken !== null
           ? [
-              'The mint transaction may have succeeded. Try releasing the vanity address and retry.',
+              `Transaction ${launchedToken.signature} was sent for token ${launchedToken.mintAddress}.`,
+              'Check it on a Solana explorer. If it succeeded, do NOT relaunch.',
             ]
           : ['Check your configuration and try again'],
     });
 
-    if (launchedToken != null && !launchConfirmed) {
-      await BasedBidApi.invokeApi(
-        ApiType.SDK,
-        'sol/release-vanity',
-        {
-          chainId: launchedToken.chainId,
-          mintAddress: launchedToken.mintAddress,
-          signature: launchedToken.signature,
-        },
-        'Failed to release vanity',
-        args.isSandboxMode,
-      );
-    }
     throw error;
   }
 };

@@ -1,27 +1,21 @@
 import { CHAIN_NAME_CONFIG, CHAIN_SLUG_CONFIG } from '@constants';
 import { ApiType } from '@enums';
 import {
-  AbiInput,
-  EvmApiResponse,
+  EvmCallsApiResponse,
   OpenbidRunOptions,
   resolveRunMode,
 } from '@interfaces';
-import {
-  CreateLbpEvmApi,
-  CreateLbpEvmSdk,
-  evmLbpCreateSchema,
-  resolveRwaConfigForApi,
-} from '@schema';
+import { CreateLbpEvmApi, CreateLbpEvmSdk, evmLbpCreateSchema } from '@schema';
 import {
   BasedBidApi,
+  buildEvmFeeFields,
   EvmValidator,
-  getCreationFacetAbi,
   getLaunchPackageIndex,
   initEvmClients,
   IpfsUpload,
   LogHelper,
-  normalizeByAbi,
-  sendTransaction,
+  SeedGenerator,
+  sendEvmLaunch,
 } from '@utils';
 import 'dotenv/config';
 
@@ -46,11 +40,9 @@ export const createEvmLbp = async (
     return;
   }
 
-  const { publicClient, walletClient, account, sponsored } = initEvmClients(
-    data.chainId,
-    env.PRIVATE_KEY,
-    { sponsored: true },
-  );
+  const clients = initEvmClients(data.chainId, env.PRIVATE_KEY);
+
+  const feeFields = buildEvmFeeFields({ v4: data.fees.v4, rwa: data.rwa });
 
   let logoUrl = 'https://ipfs.based.bid/ipfs/null';
   if (dryRun) {
@@ -89,6 +81,7 @@ export const createEvmLbp = async (
   const apiPayload: CreateLbpEvmApi = {
     package: getLaunchPackageIndex(data.package),
     chainId: data.chainId,
+    creatorAddress: clients.account.address,
     token: {
       name: data.token.name,
       symbol: data.token.symbol,
@@ -97,12 +90,20 @@ export const createEvmLbp = async (
       metadataUrl,
     },
     sale: {
-      boardTitle: data.token.boardTitle ?? '',
+      ...(data.token.boardTitle && {
+        boardId: SeedGenerator.boardSeedFromTitle(data.token.boardTitle),
+      }),
       marketCap: data.token.marketCap,
       startTime: data.sale.startTime,
-      maxAllocationPerUser: data.sale.maxAllocationPerUser,
-      maxAllocationPerWhitelistedUser:
-        data.sale.maxAllocationPerWhitelistedUser,
+      ...(data.sale.maxAllocationPerUser > 0 && {
+        maxAllocationPerUser:
+          (data.token.totalSupply * data.sale.maxAllocationPerUser) / 100,
+      }),
+      ...(data.sale.maxAllocationPerWhitelistedUser > 0 && {
+        maxAllocationPerWhitelistedUser:
+          (data.token.totalSupply * data.sale.maxAllocationPerWhitelistedUser) /
+          100,
+      }),
       delayTradeTime: data.sale.delayTradeTime ?? 0,
       whitelistedAddresses: data.sale.whitelistedAddresses,
       ...(data.sale.softCap && { softCap: data.sale.softCap }),
@@ -117,7 +118,7 @@ export const createEvmLbp = async (
       sellPoolCreator: data.fees.sellPoolCreator,
       buyReferral: data.fees.buyReferral,
       graduation: data.fees.graduation,
-      v4: data.fees.v4,
+      v4: feeFields.v4,
     },
     ...(data.cooldownSeconds !== undefined && {
       cooldownSeconds: data.cooldownSeconds,
@@ -133,19 +134,19 @@ export const createEvmLbp = async (
     }),
     ...(data.tradingEnd !== undefined && { tradingEnd: data.tradingEnd }),
     ...(data.tokenOption && { tokenOption: data.tokenOption }),
-    ...(data.rwa && { rwa: resolveRwaConfigForApi(data.rwa) }),
+    ...(feeFields.rwa && { rwa: feeFields.rwa }),
   };
 
   if (printPayload) {
-    LogHelper.printApiPayload('create-lbp', metadata);
+    LogHelper.printApiPayload('create-lbp', apiPayload);
   }
 
   if (dryRun) {
-    LogHelper.printDryRunSummary('create-board', apiPayload);
+    LogHelper.printDryRunSummary('create-lbp', apiPayload);
     return { dryRun: true, payload: apiPayload };
   }
 
-  const json = await BasedBidApi.invokeApi<EvmApiResponse>(
+  const json = await BasedBidApi.invokeApi<EvmCallsApiResponse>(
     ApiType.SDK,
     'create-lbp',
     {
@@ -155,44 +156,18 @@ export const createEvmLbp = async (
     args.isSandboxMode,
   );
 
-  const txValue = BigInt(json.value);
-
-  const creationFacetAbi = getCreationFacetAbi(data.chainId);
-  const createMemeAbi = creationFacetAbi.find(
-    (item) => item.type === 'function' && item.name === json.functionName,
-  );
-
-  if (!createMemeAbi || !('inputs' in createMemeAbi)) {
-    throw new Error(
-      `Function ${json.functionName} not found in CreationFacet ABI`,
-    );
+  const result = await sendEvmLaunch(clients, json, args.isSandboxMode);
+  if (!result) {
+    return;
   }
-
-  const tupleArgs = createMemeAbi.inputs.map((input, index) =>
-    normalizeByAbi(json.args[index], input as AbiInput, `args[${index}]`),
-  );
-
-  const result = await sendTransaction({
-    publicClient,
-    walletClient,
-    account,
-    address: json.address,
-    abi: creationFacetAbi,
-    functionName: json.functionName,
-    args: tupleArgs,
-    value: txValue,
-    errorLabel: 'Create LBP',
-    skipConfirmation: args.isSandboxMode,
-    sponsored,
-  });
 
   LogHelper.printResult({
     ok: true,
     network: CHAIN_NAME_CONFIG[data.chainId],
-    mintAddress: json.address,
+    mintAddress: json.tokenAddress,
     signature: result.transactionHash,
     metadataUrl,
-    basedBidUrl: `${BasedBidApi.platformApiUrl(args.isSandboxMode)}/${CHAIN_SLUG_CONFIG[data.chainId]}/token/${json.address}`,
+    basedBidUrl: `${BasedBidApi.siteUrl(args.isSandboxMode)}/${CHAIN_SLUG_CONFIG[data.chainId]}/token/${json.tokenAddress}`,
   });
 
   return result;

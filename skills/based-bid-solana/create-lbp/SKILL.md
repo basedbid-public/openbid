@@ -112,7 +112,7 @@ import { CreateSolanaLbpInput } from 'schema/lbp/solana/sdk-input';
 | `dex`        | `object`            | Yes      | DEX configuration (see below)                                                           |
 | `fees`       | `object`            | No       | Fee distribution configuration (see below)                                              |
 
-**Initial buy:** Use either `initialBuyAmount` (fixed SOL spend) or `initialBuySupplyPercent` (target % of total supply). Set the unused field to `'0'`. When `initialBuySupplyPercent` is `'0'`, no supply-percent initial buy is performed.
+**Initial buy:** Use either `initialBuyAmount` (fixed USD spend) or `initialBuySupplyPercent` (target % of total supply). Set the unused field to `'0'`. When `initialBuySupplyPercent` is `'0'`, no supply-percent initial buy is performed.
 
 > **Board behavior:** `board` is **purely optional**. Only include it if the user explicitly provides a custom board name they created via the create-board skill. Omitting it means the token launches without any board affiliation. **Do not send `'based'` or any default string unless the user explicitly requests it.**
 
@@ -124,7 +124,7 @@ import { CreateSolanaLbpInput } from 'schema/lbp/solana/sdk-input';
 | `symbol`                  | `string` | Yes      | Token symbol (max 100 chars)                                                                                                                        |
 | `totalSupply`             | `string` | Yes      | Total supply as numeric string                                                                                                                      |
 | `decimals`                | `number` | No       | Defaults to `9` (Solana standard)                                                                                                                   |
-| `initialBuyAmount`        | `string` | Yes      | Fixed SOL amount (raise token) for the creator's initial buy at launch. Use `'0'` when using `initialBuySupplyPercent` instead.                     |
+| `initialBuyAmount`        | `string` | Yes      | Fixed USD amount for the creator's initial buy at launch. Use `'0'` when using `initialBuySupplyPercent` instead.                     |
 | `initialBuySupplyPercent` | `string` | No       | Percentage of total supply the creator buys at launch (e.g. `'0.1'` = 0.1%). Defaults to `'0'`. Backend calculates required SOL from the LBP curve. |
 | `metadata`                | `object` | Yes      | Metadata (see below)                                                                                                                                |
 
@@ -143,13 +143,13 @@ import { CreateSolanaLbpInput } from 'schema/lbp/solana/sdk-input';
 
 | Field                  | Type       | Required | Default      | Description                                |
 | ---------------------- | ---------- | -------- | ------------ | ------------------------------------------ |
-| `marketCap`            | `string`   | No       | `'9000'`     | Market cap as numeric string               |
+| `marketCap`            | `string`   | No       | `'9000'`     | Market cap in USD as numeric string        |
 | `startTime`            | `number`   | Yes\*    | —            | Unix timestamp (seconds)                   |
-| `maxAllocationPerUser` | `string`   | No       | `'0'`        | Max allocation per user                    |
+| `maxAllocationPerUser` | `string`   | No       | `'0'`        | Max % of supply per wallet (`'0'` = no cap) |
 | `softCap`              | `string`   | No       | —            | Soft cap amount (requires `endTime`)       |
 | `endTime`              | `number`   | No       | —            | Unix timestamp (required if `softCap` set) |
 | `referrer`             | `string`   | No       | zero address | Referrer Solana address                    |
-| `whitelistedAddresses` | `string[]` | No       | `[]`         | Whitelisted wallet addresses               |
+| `whitelistedAddresses` | `string[]` | No       | `[]`         | Only these wallets can buy, unless `maxAllocationPerUser` is above 0 |
 
 **Validation:** `softCap` and `endTime` must both be defined together or both omitted.
 
@@ -164,10 +164,10 @@ import { CreateSolanaLbpInput } from 'schema/lbp/solana/sdk-input';
 
 | Field                             | Type      | Required | Description                                          |
 | --------------------------------- | --------- | -------- | ---------------------------------------------------- |
-| `buyPoolCreator`                  | `number`  | No       | Buy fee for pool creator (max 1%)                    |
-| `sellPoolCreator`                 | `number`  | No       | Sell fee for pool creator (max 1%)                   |
-| `buyReferral`                     | `number`  | No       | Buy referral fee (max 1%)                            |
-| `graduation`                      | `number`  | No       | Graduation fee (max 2.5%)                            |
+| `buyPoolCreator`                  | `number`  | No       | Buy fee for pool creator in percent (`1` = 1%, max) |
+| `sellPoolCreator`                 | `number`  | No       | Sell fee for pool creator in percent (`1` = 1%, max) |
+| `buyReferral`                     | `number`  | No       | Buy referral fee in percent (`1` = 1%, max) |
+| `graduation`                      | `number`  | No       | Graduation fee in percent (`2.5` = 2.5%, max) |
 | `feeDistribution`                 | `boolean` | No       | Enable fee distribution                              |
 | `dynamicFee`                      | `boolean` | No       | Enable dynamic fees                                  |
 | `liquidityPercent`                | `number`  | No       | Liquidity allocation %                               |
@@ -341,10 +341,10 @@ await createLbpSolana({
     whitelistedAddresses: ['whitelist_wallet_1', 'whitelist_wallet_2'],
   },
   fees: {
-    buyPoolCreator: 0.005,
-    sellPoolCreator: 0.005,
-    buyReferral: 0.005,
-    graduation: 0.01,
+    buyPoolCreator: 0.5,
+    sellPoolCreator: 0.5,
+    buyReferral: 0.5,
+    graduation: 1,
     feeDistribution: true,
     // Six buckets (incl. customFees) may total at most 50 — here: 10+5+10+10+5+10 = 50
     liquidityPercent: 10,

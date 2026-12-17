@@ -3,7 +3,7 @@ import { createInterface } from 'readline';
 import type { Abi, TransactionReceipt, WriteContractParameters } from 'viem';
 import { encodeFunctionData } from 'viem';
 
-const formatEther = (wei: bigint): string => {
+export const formatEther = (wei: bigint): string => {
   const ether = Number(wei) / 1e18;
   if (ether < 0.0001) {
     return `${wei.toString()} wei`;
@@ -11,7 +11,7 @@ const formatEther = (wei: bigint): string => {
   return `${ether.toFixed(6)} ETH`;
 };
 
-const askConfirmation = (question: string): Promise<boolean> => {
+export const askConfirmation = (question: string): Promise<boolean> => {
   return new Promise((resolve) => {
     const rl = createInterface({
       input: process.stdin,

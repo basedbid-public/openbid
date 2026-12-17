@@ -6,7 +6,6 @@ export const DEFAULT_BOARD_FEES = [
     sellFeePer: '0.75',
     finalizeFeePer: '1',
     tradingFeeAfterLaunchPer: '50',
-    flashLaunchFeePer: '20',
   },
   {
     listingFee: '0.5',
@@ -15,7 +14,6 @@ export const DEFAULT_BOARD_FEES = [
     sellFeePer: '0.75',
     finalizeFeePer: '1',
     tradingFeeAfterLaunchPer: '50',
-    flashLaunchFeePer: '20',
   },
   {
     listingFee: '1',
@@ -24,6 +22,5 @@ export const DEFAULT_BOARD_FEES = [
     sellFeePer: '0.75',
     finalizeFeePer: '1',
     tradingFeeAfterLaunchPer: '50',
-    flashLaunchFeePer: '20',
   },
 ];

@@ -64,10 +64,10 @@ Generate this config, replacing the marked values with user input:
     "feeTier": 3
   },
   "fees": {
-    "buyPoolCreator": 0.001,
-    "sellPoolCreator": 0.001,
+    "buyPoolCreator": 0.1,
+    "sellPoolCreator": 0.1,
     "buyReferral": 0,
-    "graduation": 0.0025,
+    "graduation": 0.25,
     "v4": {
       "liquidity": 1,
       "buyback": 1,
@@ -217,6 +217,8 @@ Only use V3 (`EvmDexType.UNISWAP_V3` or `EvmDexType.PANCAKESWAP_V3`) if you spec
 
 ## Fee Structure
 
+Values are whole percents: `1` means 1%, `0.5` means 0.5%.
+
 | Fee Type          | Max Value |
 | ----------------- | --------- |
 | `buyPoolCreator`  | 1%        |
@@ -282,6 +284,7 @@ buyLimits: {
   protectPeriod: 600,
   maxBuyPerOrigin: 5,       // 5% for normal wallets
   isHookWhitelist: true,
+  whitelistWallets: ['0x...'], // at least one wallet
   maxBuyForWhitelisted: 10, // 10% for whitelisted wallets (must be >= maxBuyPerOrigin)
 }
 ```
@@ -388,10 +391,10 @@ const args: CreateLbpEvmSdk = {
     feeTier: 3,
   },
   fees: {
-    buyPoolCreator: 0.01,
-    sellPoolCreator: 0.01,
-    buyReferral: 0.01,
-    graduation: 0.025,
+    buyPoolCreator: 1,
+    sellPoolCreator: 1,
+    buyReferral: 1,
+    graduation: 2.5,
     v4: {
       liquidity: 1,
       buyback: 1,

@@ -7,6 +7,6 @@ export interface ClaimSolanaFeeApiResponse {
   transaction: string;
   lookupTableAddresses: string[];
   blockhash: string;
-  lastValidBlockHeight: number;
+  lastValidBlockHeight?: number;
   signingNote: string;
 }
