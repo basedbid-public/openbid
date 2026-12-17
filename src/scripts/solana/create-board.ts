@@ -49,7 +49,7 @@ export const createSolanaBoard = async (
     console.log('Skipping logo upload (dry-run mode)');
     console.log('Logo path:', data.logo);
   } else {
-    logoUrl = await IpfsUpload.uploadImage(data.logo);
+    logoUrl = await IpfsUpload.uploadImage(data.logo, data.isSandboxMode);
   }
 
   let bannerUrl = 'https://ipfs.based.bid/ipfs/null';
@@ -57,7 +57,7 @@ export const createSolanaBoard = async (
     console.log('Skipping banner upload (dry-run mode)');
     console.log('Banner path:', data.banner);
   } else {
-    bannerUrl = await IpfsUpload.uploadImage(data.banner);
+    bannerUrl = await IpfsUpload.uploadImage(data.banner, data.isSandboxMode);
   }
 
   const metadata = {
@@ -83,7 +83,7 @@ export const createSolanaBoard = async (
     console.log('Skipping IPFS metadata upload (dry-run mode)');
     console.log('Metadata to upload:', JSON.stringify(metadata, null, 2));
   } else {
-    metadataUrl = await IpfsUpload.uploadMetadata(metadata);
+    metadataUrl = await IpfsUpload.uploadMetadata(metadata, data.isSandboxMode);
   }
 
   // Title-derived seed (webapp parity): enables the server's duplicate-title

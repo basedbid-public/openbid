@@ -20,7 +20,7 @@ A private key is necessary for signing transactions that will get sent on the bl
 
 > **Agent note:** By default, always assume that user wants to launch on EVM, but let them know that Solana is also an option. Feel free to ask them what is the preferred blockchain (EVM or Solana) and based on that run either `npm run wallet:evm` or `npm run wallet:solana` so the correct key gets assigned in the `.env` file. Only run these if the operator wants a new wallet and that key is not already set, as they overwrite the existing key.
 
-`BASEDBID_API_KEY` is required for launching tokens under a custom board (whitelabel launchpad) - if `board` parameter is not defined, the token will launch under the platform's `based` board. For simple launches, omit the API key and the board, it should launch under the platform board.
+`BASEDBID_API_KEY` is required for every command that calls the BasedBid API. [Create a free key](https://www.based.bid/openbid?mode=keys) with the same wallet you sign transactions with. If the `board` parameter is not defined, the token will launch under the platform's `based` board.
 
 ```env
 # example .env file
@@ -31,31 +31,42 @@ PRIVATE_KEY=your_wallet_private_key
 # Solana
 SOLANA_PRIVATE_KEY=your_solana_private_key_as_base58
 
-# Optional - only required for launching tokens under a custom board
-BASEDBID_API_KEY=your_api_key_if_needed
+# Required for all BasedBid API requests
+BASEDBID_API_KEY=your_api_key
 ```
 
 ## API Key Requirements
 
-### When is `BASEDBID_API_KEY` Required?
+The SDK sends `BASEDBID_API_KEY` in the `x-api-key` header of every BasedBid API request, including logo and metadata uploads. `--validate` and `--dry-run` work without a key.
 
-The API key is **required** when launching an LBP or Flash Token **under a custom board**. The SDK automatically detects when a custom board is specified and includes the `x-api-key` header in:
+Keep the key on your server. Never include it in browser or mobile app code.
 
-- BasedBid API requests (create-lbp, create-flash, confirm-launch, etc.)
-- IPFS upload requests (logo and metadata uploads)
+### Which Key to Use
 
-### How It Works
+| Key         | Launches on                     | Rate limit                                         |
+| ----------- | ------------------------------- | -------------------------------------------------- |
+| Account key | The default board only          | 1 request per second, 1,000 per day                |
+| Board key   | Its own board, on its own chain | 10 / 25 / 50 per second (Starter / Growth / Scale) |
 
-1. **Default board (empty string)**: No API key needed, the token/LBP will launch on the default platform board
+An account key only works for the wallet that created it: the creator or signer in the request must be that same wallet.
+
+1. **Default board (empty string)**: use your account key
 
    ```json
    "token": { "boardTitle": "" }
    ```
 
-2. **Custom board (non-empty string)**: API key required
+2. **Custom board (non-empty string)**: use that board's key
    ```json
    "token": { "boardTitle": "my-custom-board" }
    ```
+
+### API Hosts
+
+| `isSandboxMode` | Host                     |
+| --------------- | ------------------------ |
+| `false`         | `https://based.bid`      |
+| `true`          | `https://test.based.bid` |
 
 ### Setting the API Key
 
@@ -73,15 +84,13 @@ BASEDBID_API_KEY=bb_live_xxxxxxxxxxxxxxxxxxxxxxxx
 | Solana Create LBP         | `board`            | Empty = default "based" board |
 | Solana Create Flash Token | `board`            | Empty = default "based" board |
 
-### Common Error: "Board API Key Required"
+### Common API Key Errors
 
-If you see this error:
-
-```
-board api key required
-```
-
-**Fix:** Add `BASEDBID_API_KEY` to your `.env` file and rerun the command. Reach out to the
+| Error                              | Fix                                                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `BASEDBID_API_KEY must be defined` | Add `BASEDBID_API_KEY` to your `.env` file and rerun the command                                     |
+| `401`                              | Check that the key is valid                                                                          |
+| `403`                              | Sign with the wallet that owns the key, and use the board's own key when launching on a custom board |
 
 ---
 

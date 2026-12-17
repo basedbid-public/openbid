@@ -11,9 +11,7 @@ export const claimSolanaLbpFeesRequestSchema = z.object({
   isSandboxMode: z
     .boolean()
     .default(false)
-    .describe(
-      'Route through testnet.based.bid (true) instead of mainnet (false)',
-    ),
+    .describe('Route through test.based.bid (true) instead of mainnet (false)'),
   chainId: solanaChainIdSchema,
   memeMint: solanaAddressSchema.describe(
     'LBP token mint address to claim accumulated fees from',

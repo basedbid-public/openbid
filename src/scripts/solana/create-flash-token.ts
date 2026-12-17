@@ -68,14 +68,15 @@ export const createSolanaFlashToken = async (
 
     const skipConfirmation = process.env.SKIP_TX_CONFIRMATION === 'true';
 
-    const apiKey = board ? process.env.BASEDBID_API_KEY : undefined;
-
     let logoUrl = 'https://ipfs.based.bid/ipfs/null';
     if (dryRun) {
       console.log('Skipping logo upload (dry-run mode)');
       console.log('Logo path:', data.token.metadata.logo);
     } else {
-      logoUrl = await IpfsUpload.uploadImage(data.token.metadata.logo, apiKey);
+      logoUrl = await IpfsUpload.uploadImage(
+        data.token.metadata.logo,
+        data.isSandboxMode,
+      );
     }
 
     const metadata = {
@@ -97,7 +98,10 @@ export const createSolanaFlashToken = async (
       console.log('Skipping IPFS metadata upload (dry-run mode)');
       console.log('Metadata to upload:', JSON.stringify(metadata, null, 2));
     } else {
-      metadataUrl = await IpfsUpload.uploadMetadata(metadata, apiKey);
+      metadataUrl = await IpfsUpload.uploadMetadata(
+        metadata,
+        data.isSandboxMode,
+      );
     }
 
     const tx1Payload: CreateSolanaFlashTx1Api = {

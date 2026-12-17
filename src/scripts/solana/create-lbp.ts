@@ -60,7 +60,6 @@ export const createSolanaLbp = async (
     await solanaWrapper.init(data.chainId);
 
     const { token, board, dex, fees } = data;
-    const apiKey = board ? process.env.BASEDBID_API_KEY : undefined;
 
     // Validate the full Fee Builder wire payload BEFORE any SOL is spent.
     // Previously it was only validated after the pool tx was signed and paid
@@ -83,7 +82,10 @@ export const createSolanaLbp = async (
       console.log('Skipping logo upload (dry-run mode)');
       console.log('Logo path:', data.token.metadata.logo);
     } else {
-      logoUrl = await IpfsUpload.uploadImage(data.token.metadata.logo);
+      logoUrl = await IpfsUpload.uploadImage(
+        data.token.metadata.logo,
+        data.isSandboxMode,
+      );
     }
 
     const seed = SeedGenerator.generateNumericSeed(5);
@@ -110,7 +112,10 @@ export const createSolanaLbp = async (
       console.log('Seed:', seed);
       console.log('Metadata to upload:', JSON.stringify(metadata, null, 2));
     } else {
-      metadataUrl = await IpfsUpload.uploadMetadata(metadata);
+      metadataUrl = await IpfsUpload.uploadMetadata(
+        metadata,
+        data.isSandboxMode,
+      );
     }
 
     const apiPayload = {
@@ -184,7 +189,6 @@ export const createSolanaLbp = async (
       apiPayload,
       'Failed to create LBP on Solana',
       args.isSandboxMode,
-      apiKey,
     );
 
     const {
@@ -242,7 +246,6 @@ export const createSolanaLbp = async (
       },
       'Failed to confirm launch',
       args.isSandboxMode,
-      apiKey,
     );
     launchConfirmed = true;
 
@@ -264,7 +267,6 @@ export const createSolanaLbp = async (
               feeDistributionPayload,
               'Failed to set fee distribution on Solana',
               args.isSandboxMode,
-              apiKey,
             ),
           { label: 'Fee Builder setup' },
         );

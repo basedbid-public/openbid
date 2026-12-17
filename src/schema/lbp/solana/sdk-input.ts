@@ -22,9 +22,7 @@ export const createSolanaLbpInputSchema = z.object({
   isSandboxMode: z
     .boolean()
     .default(false)
-    .describe(
-      'Route through testnet.based.bid (true) instead of mainnet (false)',
-    ),
+    .describe('Route through test.based.bid (true) instead of mainnet (false)'),
   chainId: solanaChainIdSchema,
   package: z
     .union([

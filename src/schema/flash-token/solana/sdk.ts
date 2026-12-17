@@ -20,7 +20,7 @@ export const createSolanaFlashInputSchema = z
       .boolean()
       .default(false)
       .describe(
-        'Route through testnet.based.bid (true) instead of mainnet (false)',
+        'Route through test.based.bid (true) instead of mainnet (false)',
       ),
     chainId: solanaChainIdSchema,
     flashDex: z

@@ -62,7 +62,10 @@ export const createEvmFlashToken = async (
     console.log('Skipping logo upload (dry-run mode)');
     console.log('Logo path:', data.token.metadata.logo);
   } else {
-    logoUrl = await IpfsUpload.uploadImage(data.token.metadata.logo);
+    logoUrl = await IpfsUpload.uploadImage(
+      data.token.metadata.logo,
+      data.isSandboxMode,
+    );
   }
 
   const metadata = {
@@ -79,14 +82,12 @@ export const createEvmFlashToken = async (
     description: data.token.metadata.description,
   };
 
-  const apiKey = data.boardTitle ? process.env.BASEDBID_API_KEY : undefined;
-
   let metadataUrl = '';
   if (dryRun) {
     console.log('Skipping IPFS metadata upload (dry-run mode)');
     console.log('Metadata to upload:', JSON.stringify(metadata, null, 2));
   } else {
-    metadataUrl = await IpfsUpload.uploadMetadata(metadata, apiKey);
+    metadataUrl = await IpfsUpload.uploadMetadata(metadata, data.isSandboxMode);
   }
 
   let sale = data.sale;
@@ -160,7 +161,6 @@ export const createEvmFlashToken = async (
     },
     'Failed to create flash token on EVM',
     args.isSandboxMode,
-    apiKey,
   );
 
   const txValue = BigInt(json.value ?? '0');

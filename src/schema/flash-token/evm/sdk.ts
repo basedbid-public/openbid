@@ -87,7 +87,7 @@ export const createEvmFlashTokenSchema = z
       .optional()
       .describe(
         'Custom board to launch under. Omit entirely for the default platform board - ' +
-          'only set this if the user explicitly names a custom board they created. Requires BASEDBID_API_KEY when non-empty.',
+          "only set this if the user explicitly names a custom board they created. Requires that board's key in BASEDBID_API_KEY when non-empty.",
       ),
     sale: z
       .object({

@@ -47,7 +47,7 @@ export const evmLbpCreateSchema = z
         .optional()
         .describe(
           'Custom board to launch under. Omit entirely for the default platform board - ' +
-            'only set when the user explicitly names a custom board. Requires BASEDBID_API_KEY when non-empty.',
+            "only set when the user explicitly names a custom board. Requires that board's key in BASEDBID_API_KEY when non-empty.",
         ),
       name: z
         .string()

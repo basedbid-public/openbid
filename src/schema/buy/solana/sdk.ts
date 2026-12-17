@@ -15,9 +15,7 @@ export const buySolanaSdkSchema = z.object({
   isSandboxMode: z
     .boolean()
     .default(false)
-    .describe(
-      'Route through testnet.based.bid (true) instead of mainnet (false)',
-    ),
+    .describe('Route through test.based.bid (true) instead of mainnet (false)'),
   chainId: solanaChainIdSchema,
   address: solanaAddressSchema.describe('Token mint address to buy'),
   amount: z.number().min(0).describe('Amount to spend, in SOL'),

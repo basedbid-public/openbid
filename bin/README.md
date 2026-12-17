@@ -159,13 +159,14 @@ The script generates a JSON config matching this structure:
 
 Set these in your `.env` file:
 
-| Variable               | Description                                                     |
-| ---------------------- | --------------------------------------------------------------- |
-| `PRIVATE_KEY`          | EVM wallet private key for signing transactions                 |
-| `SOLANA_PRIVATE_KEY`   | Solana wallet private key for signing transactions              |
-| `BASE_RPC_URL`         | Base blockchain RPC URL (default: `https://mainnet.base.org`)   |
-| `SOLANA_RPC_URL`       | Solana RPC URL (default: `https://api.mainnet-beta.solana.com`) |
-| `SKIP_TX_CONFIRMATION` | Set to `true` to skip all mainnet confirmations                 |
+| Variable               | Description                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `PRIVATE_KEY`          | EVM wallet private key for signing transactions                                            |
+| `SOLANA_PRIVATE_KEY`   | Solana wallet private key for signing transactions                                         |
+| `BASEDBID_API_KEY`     | API key, required for every launch ([create one](https://www.based.bid/openbid?mode=keys)) |
+| `BASE_RPC_URL`         | Base blockchain RPC URL (default: `https://mainnet.base.org`)                              |
+| `SOLANA_RPC_URL`       | Solana RPC URL (default: `https://api.mainnet-beta.solana.com`)                            |
+| `SKIP_TX_CONFIRMATION` | Set to `true` to skip all mainnet confirmations                                            |
 
 ## Transaction Confirmation
 

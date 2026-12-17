@@ -6,15 +6,29 @@ import {
 } from './next-steps';
 
 export class BasedBidApi {
+  /** Every based.bid API request needs a key, on the default board too. */
+  static requireApiKey() {
+    const apiKey = process.env.BASEDBID_API_KEY;
+    if (!apiKey) {
+      printNextSteps('What To Try Next', [
+        'Create a free API key at https://www.based.bid/openbid?mode=keys.',
+        'Add BASEDBID_API_KEY=<key> to .env.',
+        'Then rerun the same command.',
+      ]);
+      throw new Error('BASEDBID_API_KEY must be defined');
+    }
+    return apiKey;
+  }
+
   static sdkApiUrl(isSandboxMode: boolean) {
     return isSandboxMode
-      ? 'https://cdn.based.bid/api'
+      ? 'https://test.based.bid/api'
       : `https://based.bid/api`;
   }
 
   static platformApiUrl(isSandboxMode: boolean) {
     return isSandboxMode
-      ? 'https://testnet.based.bid/api'
+      ? 'https://test.based.bid/api'
       : `https://www.based.bid/api`;
   }
 
@@ -33,35 +47,22 @@ export class BasedBidApi {
     return `${this.rpcApiUrl}/solana/${cluster}`;
   }
 
-  static async invokeApi<T>(
-    apiType: ApiType,
-    path: string,
-    payload: object,
-    errorMessage: string,
-    isSandboxMode: boolean,
-    apiKey?: string,
+  static async post(
+    url: string,
+    body: string | FormData,
+    headers: Record<string, string> = {},
   ) {
-    const apiUrl =
-      apiType === ApiType.SDK
-        ? this.sdkApiUrl(isSandboxMode)
-        : this.platformApiUrl(isSandboxMode);
-    const endpoint = `${apiUrl}/${path}`;
+    const apiKey = this.requireApiKey();
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...(apiKey && { 'x-api-key': apiKey }),
-    };
-
-    // Board-referencing requests without an API key are limited to 1 req/s
-    // server-side, and the preceding IPFS metadata upload (same board in its
-    // body) can consume that slot - retry briefly on 429 instead of failing.
+    // Account keys are limited to 1 req/s, and the preceding IPFS upload can
+    // consume that slot - retry briefly on 429 instead of failing.
     const RETRY_DELAYS_MS = [1500, 3000];
     let response!: Response;
     for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
-      response = await fetch(endpoint, {
+      response = await fetch(url, {
         method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
+        headers: { ...headers, 'x-api-key': apiKey },
+        body,
       });
       if (response.status !== 429 || attempt === RETRY_DELAYS_MS.length) {
         break;
@@ -71,6 +72,25 @@ export class BasedBidApi {
       );
       await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
     }
+    return response;
+  }
+
+  static async invokeApi<T>(
+    apiType: ApiType,
+    path: string,
+    payload: object,
+    errorMessage: string,
+    isSandboxMode: boolean,
+  ) {
+    const apiUrl =
+      apiType === ApiType.SDK
+        ? this.sdkApiUrl(isSandboxMode)
+        : this.platformApiUrl(isSandboxMode);
+    const endpoint = `${apiUrl}/${path}`;
+
+    const response = await this.post(endpoint, JSON.stringify(payload), {
+      'Content-Type': 'application/json',
+    });
 
     if (!response.ok) {
       const errorBody = await response.text();
