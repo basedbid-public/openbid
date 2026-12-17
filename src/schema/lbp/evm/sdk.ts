@@ -13,6 +13,7 @@ import {
   evmChainIdSchema,
   evmRobinhoodLaunchOptionsSchema,
   metadataInputSchema,
+  refineArcLaunch,
   refineRobinhoodLaunchOptions,
   saleTimeSchema,
   v4BuyLimitsSchema,
@@ -118,7 +119,7 @@ export const evmLbpCreateSchema = z
         baseToken: evmAddressSchema
           .optional()
           .describe(
-            'Quote / raise token address; address(0) = native ETH path (Robinhood optional)',
+            'Quote / raise token address; address(0) = native coin (USDC on Arc)',
           ),
       })
       .refine(
@@ -240,9 +241,10 @@ export const evmLbpCreateSchema = z
               z.literal(0.25),
               z.literal(0.5),
               z.literal(1),
+              z.literal(10),
             ])
             .describe(
-              'Accumulated native-currency balance that triggers a fee distribution payout',
+              'Accumulated native-currency balance that triggers a fee distribution payout (e.g. 10 on Arc, in USDC)',
             ),
           tieredFeesEnabled: z
             .boolean()
@@ -294,7 +296,10 @@ export const evmLbpCreateSchema = z
                   'Extra fee if a wallet trades again before cooldown expires: low, medium, or high',
                 ),
             })
-            .describe('Rate-limits rapid repeat trading from the same wallet'),
+            .optional()
+            .describe(
+              'Rate-limits rapid repeat trading from the same wallet. Not available on Arc',
+            ),
           buyLimits: v4BuyLimitsSchema.describe(
             'Anti-snipe buy caps for the launch window, optionally with a higher cap for whitelisted wallets',
           ),
@@ -354,6 +359,7 @@ export const evmLbpCreateSchema = z
       });
     }
   })
+  .superRefine(refineArcLaunch)
   .superRefine(refineRobinhoodLaunchOptions)
   .superRefine((data, ctx) => {
     if (!data.rwa) {

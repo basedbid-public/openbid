@@ -1,3 +1,4 @@
+import { ARC_CHAIN_ID } from '@constants';
 import { ApiType, RewardTokenType } from '@enums';
 import {
   EvmCall,
@@ -20,14 +21,14 @@ type EvmClients = Pick<
   'publicClient' | 'walletClient' | 'account'
 >;
 
-type LaunchFees = Pick<CreateLbpEvmSdk, 'rwa'> & {
+type LaunchFees = Pick<CreateLbpEvmSdk, 'rwa' | 'chainId'> & {
   v4?:
     | CreateLbpEvmSdk['fees']['v4']
     | NonNullable<CreateFlashTokenEvmSdk['fees']>['v4'];
 };
 
 /** Map the SDK's Fee Builder input to the field names the launch endpoints read. */
-export const buildEvmFeeFields = ({ v4, rwa }: LaunchFees) => {
+export const buildEvmFeeFields = ({ chainId, v4, rwa }: LaunchFees) => {
   if (!v4) {
     return { v4: undefined, rwa: rwa && resolveRwaConfigForApi(rwa) };
   }
@@ -35,8 +36,11 @@ export const buildEvmFeeFields = ({ v4, rwa }: LaunchFees) => {
   const { reward, customWallets, buyLimits, ...rest } = v4;
   const rewardsPct = v4.rewardsPct ?? reward?.amount ?? 0;
 
+  const nativeReward =
+    chainId === ARC_CHAIN_ID ? RewardTokenType.USDC : RewardTokenType.ETH;
+
   // Holder rewards need a basket; `reward.token` alone is not read by the API.
-  if (rewardsPct > 0 && !rwa && reward?.token !== RewardTokenType.ETH) {
+  if (rewardsPct > 0 && !rwa && reward?.token !== nativeReward) {
     throw new Error(
       'Holder rewards in a token other than the native coin need rwa.rewardAssets',
     );
@@ -45,6 +49,8 @@ export const buildEvmFeeFields = ({ v4, rwa }: LaunchFees) => {
   return {
     v4: {
       ...rest,
+      // Raise-token amount: USDC on Arc.
+      feeThreshold: v4.feeThreshold ?? (chainId === ARC_CHAIN_ID ? 10 : 0.1),
       rewardsPct,
       walletThreshold:
         v4.walletThreshold ?? reward?.minTokenBalanceForDividends,
@@ -89,6 +95,7 @@ export const sendEvmCalls = async (
   onBroadcast?: (key: string) => void,
 ): Promise<Record<string, TransactionReceipt> | null> => {
   const receipts: Record<string, TransactionReceipt> = {};
+  const symbol = publicClient.chain?.nativeCurrency.symbol;
 
   for (const [index, { key, to, data, value: rawValue }] of calls.entries()) {
     const value = BigInt(rawValue);
@@ -101,9 +108,11 @@ export const sendEvmCalls = async (
     console.log(`\nTransaction ${index + 1} of ${calls.length}: ${key}`);
     console.log('----------------------------------------');
     console.log(`  To:         ${to}`);
-    console.log(`  Value:      ${formatEther(value)}`);
-    console.log(`  Gas cost:   ${formatEther(gas * gasPrice)}`);
-    console.log(`  TOTAL:      ${formatEther(value + gas * gasPrice)}\n`);
+    console.log(`  Value:      ${formatEther(value, symbol)}`);
+    console.log(`  Gas cost:   ${formatEther(gas * gasPrice, symbol)}`);
+    console.log(
+      `  TOTAL:      ${formatEther(value + gas * gasPrice, symbol)}\n`,
+    );
 
     if (
       process.env.SKIP_TX_CONFIRMATION !== 'true' &&

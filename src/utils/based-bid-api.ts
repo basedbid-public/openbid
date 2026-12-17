@@ -41,9 +41,14 @@ export class BasedBidApi {
   static paymasterApiUrl = 'https://cdn.based.bid/api/paymaster';
 
   static evmRpcUrl(chainId: number) {
-    return chainId === 4663
-      ? 'https://rpc.mainnet.chain.robinhood.com'
-      : `${this.rpcApiUrl}/evm?chainId=${chainId}`;
+    switch (chainId) {
+      case 4663:
+        return 'https://rpc.mainnet.chain.robinhood.com';
+      case 5042:
+        return 'https://rpc.mainnet.arc.io';
+      default:
+        return `${this.rpcApiUrl}/evm?chainId=${chainId}`;
+    }
   }
 
   static solanaRpcUrl(chainId: number) {

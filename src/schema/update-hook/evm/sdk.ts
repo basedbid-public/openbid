@@ -13,6 +13,7 @@ const feeThresholdSchema = z.union([
   z.literal(0.25),
   z.literal(0.5),
   z.literal(1),
+  z.literal(10),
 ]);
 
 /** Custom wallet fee split as used by update-hook (`pct` matches the API docs). */

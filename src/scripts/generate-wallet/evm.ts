@@ -44,6 +44,7 @@ export const generateEvmWallet = () => {
       --chainId=56   (BNB Smart Chain)
       --chainId=8453 (Base Mainnet)
       --chainId=4663 (Robinhood Chain)
+      --chainId=5042 (Arc)
     `);
 
   return {

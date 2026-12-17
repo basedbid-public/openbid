@@ -39,7 +39,7 @@ When the user requests to create a board, collect these required inputs:
 - `apiPackageIndex`: default launch package `0` | `1` | `2` (default `0`)
 - `isAllowed`: whether the board accepts launches (default `true`)
 - `fees`: per-package LBP fee schedule (omit for platform defaults)
-- `chainId`: Default is Base (`8453`). Options: `1` (Ethereum), `56` (BSC), `8453` (Base), `4663` (Robinhood Chain)
+- `chainId`: Default is Base (`8453`). Options: `1` (Ethereum), `56` (BSC), `8453` (Base), `4663` (Robinhood Chain), `5042` (Arc)
 
 **Confirmation:** Display board details and require user confirmation before creating.
 
@@ -104,7 +104,7 @@ import { CreateEvmBoardSdk } from 'schema/board/evm/sdk';
 
 // Schema definition:
 // createEvmBoardSchema = z.object({
-//   chainId: evmChainIdSchema,      // 1 | 56 | 8453 | 4663
+//   chainId: evmChainIdSchema,      // 1 | 56 | 8453 | 4663 | 5042
 //   title: z.string().min(1).max(48),
 //   description: z.string().min(1).max(1000),
 //   logo: z.string(),              // file path to logo image
@@ -119,7 +119,7 @@ import { CreateEvmBoardSdk } from 'schema/board/evm/sdk';
 
 | Parameter           | Type      | Description                | Constraints                                                          |
 | ------------------- | --------- | -------------------------- | -------------------------------------------------------------------- |
-| `chainId`           | `number`  | Blockchain network ID      | Must be `1`, `56`, `8453`, or `4663`                                 |
+| `chainId`           | `number`  | Blockchain network ID      | Must be `1`, `56`, `8453`, `4663`, or `5042`                                 |
 | `title`             | `string`  | Board display name         | Required, 1–48 characters                                            |
 | `description`       | `string`  | Public board description   | Required, 1–1000 characters                                          |
 | `logo`              | `string`  | File path to logo image    | Required, valid file path                                            |
@@ -251,7 +251,7 @@ Common errors:
 | ---------------------------------------- | ----------------------------- | ------------------------------------------------------------------ |
 | `PRIVATE_KEY must not be empty`          | Missing or empty private key  | Add `PRIVATE_KEY` to `.env` file                                   |
 | `Invalid environment`                    | Invalid environment variables | Check `.env` configuration                                         |
-| `Invalid chainId`                        | Unsupported chain ID          | Use 1 (Ethereum), 56 (BSC), 8453 (Base), or 4663 (Robinhood Chain) |
+| `Invalid chainId`                        | Unsupported chain ID          | Use 1 (Ethereum), 56 (BSC), 8453 (Base), 4663 (Robinhood Chain), or 5042 (Arc) |
 | `Title is required`                      | Empty title                   | Provide a non-empty title                                          |
 | `Title must be 48 characters or less`    | Title > 48 chars              | Shorten the title                                                  |
 | `Description is required`                | Empty description             | Provide a non-empty description                                    |
@@ -397,7 +397,7 @@ This metadata is immutable once created (stored on IPFS), so choose your content
 
 ## Sandbox Mode
 
-For EVM chains, `isSandboxMode` is accepted in the SDK schema but **has no effect** — all operations execute on mainnet of the target chain (Ethereum, BSC, Base, or Robinhood Chain). The parameter exists for API consistency with Solana workflows.
+For EVM chains, `isSandboxMode` is accepted in the SDK schema but **has no effect** — all operations execute on mainnet of the target chain (Ethereum, BSC, Base, Robinhood Chain, or Arc). The parameter exists for API consistency with Solana workflows.
 
 When using Solana, setting `isSandboxMode: true` routes to **testnet.based.bid** instead of the mainnet based.bid app, allowing experimentation without real funds. EVM always uses mainnet regardless of this setting.
 

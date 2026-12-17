@@ -49,7 +49,11 @@ export const createEvmFlashToken = async (
   const clients = initEvmClients(data.chainId, env.PRIVATE_KEY);
 
   // Before any upload: this rejects reward settings the API cannot pay out.
-  const feeFields = buildEvmFeeFields({ v4: data.fees?.v4, rwa: data.rwa });
+  const feeFields = buildEvmFeeFields({
+    chainId: data.chainId,
+    v4: data.fees?.v4,
+    rwa: data.rwa,
+  });
 
   let logoUrl = 'https://ipfs.based.bid/ipfs/null';
   if (dryRun) {

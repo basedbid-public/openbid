@@ -1,4 +1,5 @@
 export * from '../v4-fees';
+export * from './arc-launch';
 export * from './board-fees.schema';
 export * from './board-profile.schema';
 export * from './evm-address.schema';

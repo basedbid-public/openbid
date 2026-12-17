@@ -275,7 +275,7 @@ The skill will throw errors for:
 ## Related Skills
 
 - `create-lbp-solana`: Create a token sale (LBP) on a Solana board
-- `create-board`: Create a board on EVM chains (Ethereum, BSC, Base, Robinhood Chain)
+- `create-board`: Create a board on EVM chains (Ethereum, BSC, Base, Robinhood Chain, Arc)
 
 ## Example Integration
 

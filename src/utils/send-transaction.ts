@@ -3,12 +3,12 @@ import { createInterface } from 'readline';
 import type { Abi, TransactionReceipt, WriteContractParameters } from 'viem';
 import { encodeFunctionData } from 'viem';
 
-export const formatEther = (wei: bigint): string => {
+export const formatEther = (wei: bigint, symbol = 'ETH'): string => {
   const ether = Number(wei) / 1e18;
   if (ether < 0.0001) {
     return `${wei.toString()} wei`;
   }
-  return `${ether.toFixed(6)} ETH`;
+  return `${ether.toFixed(6)} ${symbol}`;
 };
 
 export const askConfirmation = (question: string): Promise<boolean> => {
@@ -58,6 +58,7 @@ export async function sendTransaction(
       publicClient.getGasPrice(),
     ]);
 
+    const symbol = publicClient.chain?.nativeCurrency.symbol;
     const gasCostWei = gasEstimate * gasPrice;
     const totalCostWei = gasCostWei + value;
 
@@ -67,13 +68,13 @@ export async function sendTransaction(
     console.log(`  Function:   ${functionName}`);
     console.log(`  To:         ${address}`);
     console.log(`  Gas units:  ${gasEstimate.toString()}`);
-    console.log(`  Gas price:  ${formatEther(gasPrice)}`);
-    console.log(`  Gas cost:   ${formatEther(gasCostWei)}`);
+    console.log(`  Gas price:  ${formatEther(gasPrice, symbol)}`);
+    console.log(`  Gas cost:   ${formatEther(gasCostWei, symbol)}`);
     if (value > 0n) {
-      console.log(`  Value:      ${formatEther(value)}`);
+      console.log(`  Value:      ${formatEther(value, symbol)}`);
     }
     console.log('----------------------------------------');
-    console.log(`  TOTAL:      ${formatEther(totalCostWei)}`);
+    console.log(`  TOTAL:      ${formatEther(totalCostWei, symbol)}`);
     console.log('========================================\n');
 
     const shouldProceed =

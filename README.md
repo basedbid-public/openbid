@@ -25,7 +25,7 @@ A private key is necessary for signing transactions that will get sent on the bl
 ```env
 # example .env file
 
-# EVM (Ethereum, Base, BSC, Robinhood Chain)
+# EVM (Ethereum, Base, BSC, Robinhood Chain, Arc)
 PRIVATE_KEY=your_wallet_private_key
 
 # Solana
@@ -104,6 +104,9 @@ BASEDBID_API_KEY=bb_live_xxxxxxxxxxxxxxxxxxxxxxxx
 | 56       | BNB Smart Chain  |
 | 8453     | Base Mainnet     |
 | 4663     | Robinhood Chain  |
+| 5042     | Arc              |
+
+On Arc the native coin is USDC: gas, native buys and `feeThreshold` are in USDC. Launches there use `uniswap_v4` only, without `cooldownProtection`.
 
 **Solana:**
 

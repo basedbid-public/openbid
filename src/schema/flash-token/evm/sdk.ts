@@ -12,6 +12,7 @@ import {
   evmChainIdSchema,
   evmRobinhoodLaunchOptionsSchema,
   metadataInputSchema,
+  refineArcLaunch,
   refineRobinhoodLaunchOptions,
   rewardTokenDividendsSchema,
   v4BuyLimitsSchema,
@@ -140,7 +141,7 @@ export const createEvmFlashTokenSchema = z
         baseToken: evmAddressSchema
           .optional()
           .describe(
-            'Quote / raise token address; address(0) = native ETH path (Robinhood optional)',
+            'Quote / raise token address; address(0) = native coin (USDC on Arc)',
           ),
       })
       .refine(
@@ -234,11 +235,11 @@ export const createEvmFlashTokenSchema = z
                 z.literal(0.25),
                 z.literal(0.5),
                 z.literal(1),
+                z.literal(10),
               ])
               .optional()
-              .default(0.1)
               .describe(
-                'Accumulated native-currency balance (ETH/BNB) that triggers a fee distribution payout',
+                'Accumulated native-currency balance that triggers a fee distribution payout (default 0.1, or 10 USDC on Arc)',
               ),
             tieredFeesEnabled: z
               .boolean()
@@ -349,6 +350,7 @@ export const createEvmFlashTokenSchema = z
       path: ['distributionAmounts'],
     },
   )
+  .superRefine(refineArcLaunch)
   .superRefine(refineRobinhoodLaunchOptions)
   .superRefine((data, ctx) => {
     if (!data.rwa) {
